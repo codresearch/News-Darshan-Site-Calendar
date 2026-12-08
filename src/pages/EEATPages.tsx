@@ -6,7 +6,7 @@ import ShareButtons from '../components/ShareButtons';
 import { ShieldCheck, BookOpen, Mail, CheckCircle2 } from 'lucide-react';
 
 interface EEATPageProps {
-  pageType: 'about' | 'editorial' | 'methodology' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | 'article';
+  pageType: 'about' | 'editorial' | 'methodology' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | 'article' | 'articles';
   slug?: string;
   onNavigate: (path: string) => void;
 }
@@ -28,13 +28,73 @@ export default function EEATPages({ pageType, slug, onNavigate }: EEATPageProps)
     }, 4000);
   };
 
+  // Articles Directory Hub View (/articles)
+  if (pageType === 'articles') {
+    const breadcrumbs = [
+      { name: 'Home', url: '/' },
+      { name: 'Articles', url: '/articles' }
+    ];
+    return (
+      <div className="space-y-8 max-w-5xl mx-auto">
+        <Breadcrumbs items={breadcrumbs} onNavigate={onNavigate} />
+        <div className="p-6 sm:p-10 bg-gradient-to-r from-[#FAF1EC] to-[#F5ECE5] rounded-2xl border border-[#E8DCD4]">
+          <div className="text-xs font-mono uppercase tracking-wider text-[#9A3412] mb-2">
+            NewsDarshan Vedic Research &amp; Editorial Library
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-bold text-stone-900 font-serif leading-tight">
+            Vedic Astronomy, Panchang &amp; Dharma Articles
+          </h1>
+          <p className="text-xs sm:text-sm text-stone-600 mt-2 max-w-3xl leading-relaxed">
+            In-depth guides on Surya Siddhanta astronomy, Tithi and Nakshatra calculations, Ekadashi fasting traditions, and regional Hindu calendar systems.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {ARTICLES_DATA.map((art) => (
+            <article key={art.slug} className="bg-white p-6 rounded-2xl border border-stone-200 shadow-2xs flex flex-col justify-between">
+              <div>
+                <div className="text-xs font-mono text-[#9A3412] uppercase tracking-wider mb-1.5">
+                  {art.category} · {art.readTime} · {art.publishedDate}
+                </div>
+                <h2 className="text-lg font-bold font-serif text-stone-900">
+                  <a
+                    href={`/articles/${art.slug}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate(`/articles/${art.slug}`);
+                    }}
+                    className="hover:text-[#9A3412] no-underline"
+                  >
+                    {art.title}
+                  </a>
+                </h2>
+                <p className="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                  {art.excerpt}
+                </p>
+              </div>
+              <a
+                href={`/articles/${art.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/articles/${art.slug}`);
+                }}
+                className="text-xs font-bold text-[#9A3412] hover:underline mt-4 inline-block"
+              >
+                Read Full Article →
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   // Article View
   if (pageType === 'article') {
     const article = ARTICLES_DATA.find((a) => a.slug === slug) || ARTICLES_DATA[0];
     const breadcrumbs = [
       { name: 'Home', url: '/' },
-      { name: 'Articles', url: '/articles/' },
-      { name: article.title, url: `/articles/${article.slug}/` }
+      { name: 'Articles', url: '/articles' },
+      { name: article.title, url: `/articles/${article.slug}` }
     ];
 
     return (
@@ -91,7 +151,7 @@ export default function EEATPages({ pageType, slug, onNavigate }: EEATPageProps)
 
   const breadcrumbs = [
     { name: 'Home', url: '/' },
-    { name: titles[pageType], url: `/${pageType}/` }
+    { name: titles[pageType], url: `/${pageType}` }
   ];
 
   return (

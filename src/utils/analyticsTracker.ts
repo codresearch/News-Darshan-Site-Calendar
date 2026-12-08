@@ -230,6 +230,17 @@ export async function recordPageView(path: string, pageTitle?: string): Promise<
     sessionId
   };
 
+  // 4. Send background hit to PHP Analytics API on Hostinger
+  try {
+    fetch('/api/admin/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: normalizedPath })
+    }).catch(() => {});
+  } catch {
+    // Ignore offline error
+  }
+
   const logs = getStoredVisitLogs();
   logs.unshift(newVisit);
   saveVisitLogs(logs);

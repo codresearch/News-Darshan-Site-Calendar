@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { MONTH_NAMES, MONTH_DISPLAY_NAMES } from '../utils/seoEngine';
-import { FESTIVALS_2027, EKADASHI_2027 } from '../data/calendarData';
+import { EKADASHI_2027 } from '../data/calendarData';
+import { getAllActiveFestivals } from '../utils/festivalService';
+import { FestivalEvent } from '../types';
 import { getUIText } from '../data/localization';
 import { CityInfo, LanguageCode } from '../types';
 import Breadcrumbs from '../components/Breadcrumbs';
@@ -24,13 +26,26 @@ export default function CalendarYearPage({
   onNavigate
 }: CalendarYearPageProps) {
   const currentYearNum = parseInt(year, 10) || 2027;
+  const [allFestivals, setAllFestivals] = useState<FestivalEvent[]>(getAllActiveFestivals);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setAllFestivals(getAllActiveFestivals());
+    };
+    window.addEventListener('nd_festivals_updated', handleUpdate);
+    window.addEventListener('nd_admin_dispatched', handleUpdate);
+    return () => {
+      window.removeEventListener('nd_festivals_updated', handleUpdate);
+      window.removeEventListener('nd_admin_dispatched', handleUpdate);
+    };
+  }, []);
 
   const cityPathPrefix = currentCity && currentCity.id !== 'delhi' ? `/hindu-calendar-${year}/${currentCity.id}` : `/hindu-calendar-${year}`;
 
   const breadcrumbs = [
     { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: `${getUIText(currentLang, 'hinduCalendar', `Hindu Calendar`)} ${year}`, url: `/hindu-calendar-${year}/` },
-    ...(currentCity && currentCity.id !== 'delhi' ? [{ name: currentCity.name, url: `/hindu-calendar-${year}/${currentCity.id}/` }] : [])
+    { name: `${getUIText(currentLang, 'hinduCalendar', `Hindu Calendar`)} ${year}`, url: `/hindu-calendar-${year}` },
+    ...(currentCity && currentCity.id !== 'delhi' ? [{ name: currentCity.name, url: `/hindu-calendar-${year}/${currentCity.id}` }] : [])
   ];
 
   const handlePrint = () => {
@@ -120,16 +135,21 @@ export default function CalendarYearPage({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {MONTH_NAMES.map((m, idx) => {
             const mDisplay = MONTH_DISPLAY_NAMES[m];
-            const monthFestivals = FESTIVALS_2027.filter((f) => {
+            const monthFestivals = allFestivals.filter((f) => {
               const fMonth = parseInt(f.date2027.split('-')[1], 10);
               return fMonth === idx + 1;
             });
+            const targetUrl = `${cityPathPrefix}/${m}`;
 
             return (
-              <div
+              <a
                 key={m}
-                onClick={() => onNavigate(`${cityPathPrefix}/${m}`)}
-                className="p-5 bg-white rounded-xl border border-stone-200 hover:border-[#9A3412] hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
+                href={targetUrl}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(targetUrl);
+                }}
+                className="p-5 bg-white rounded-xl border border-stone-200 hover:border-[#9A3412] hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between no-underline"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -167,7 +187,7 @@ export default function CalendarYearPage({
                   <span>View Complete Panchang</span>
                   <ChevronRight className="w-3.5 h-3.5 text-stone-400 group-hover:translate-x-0.5 transition-transform" />
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>
@@ -185,13 +205,16 @@ export default function CalendarYearPage({
               Verified dates, tithis, and days for major Hindu celebrations in {year}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('/festivals/2027')}
+          <a
+            href="/festivals/2027"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/festivals/2027');
+            }}
             className="text-xs font-bold text-amber-300 hover:text-amber-200 underline"
           >
             All Festivals →
-          </button>
+          </a>
         </div>
 
         <div className="overflow-x-auto">
@@ -207,10 +230,19 @@ export default function CalendarYearPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-200">
-              {FESTIVALS_2027.map((fest, idx) => (
+              {allFestivals.map((fest, idx) => (
                 <tr key={fest.id} className={`transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/70'} hover:bg-amber-50/40`}>
                   <td className="px-4 py-3.5 font-bold text-stone-950">
-                    {fest.name}
+                    <a
+                      href={`/festivals/${fest.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/festivals/${fest.slug}`);
+                      }}
+                      className="text-stone-950 hover:text-[#9A3412] no-underline hover:underline"
+                    >
+                      {fest.name}
+                    </a>
                     {fest.nameHi && (
                       <span className="block text-xs font-semibold text-stone-600">
                         {fest.nameHi}
@@ -230,13 +262,16 @@ export default function CalendarYearPage({
                     {fest.deity || 'Vedic Tradition'}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(`/festivals/${fest.slug}`)}
+                    <a
+                      href={`/festivals/${fest.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/festivals/${fest.slug}`);
+                      }}
                       className="text-xs font-bold text-[#9A3412] hover:underline"
                     >
                       Puja Vidhi →
-                    </button>
+                    </a>
                   </td>
                 </tr>
               ))}

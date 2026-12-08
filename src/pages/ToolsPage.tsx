@@ -329,12 +329,12 @@ export default function ToolsPage({
   const breadcrumbs = activeToolObj
     ? [
         { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-        { name: getUIText(currentLang, 'astrologyTools', 'Astrology Tools'), url: '/tools/' },
+        { name: getUIText(currentLang, 'astrologyTools', 'Astrology Tools'), url: '/tools' },
         { name: isHindi && activeToolObj.titleHi ? activeToolObj.titleHi : isMarathi && activeToolObj.titleMr ? activeToolObj.titleMr : activeToolObj.title, url: activeToolObj.path }
       ]
     : [
         { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-        { name: getUIText(currentLang, 'astrologyTools', 'Vedic Astrology Tools & Calculators'), url: '/tools/' }
+        { name: getUIText(currentLang, 'astrologyTools', 'Vedic Astrology Tools & Calculators'), url: '/tools' }
       ];
 
   return (

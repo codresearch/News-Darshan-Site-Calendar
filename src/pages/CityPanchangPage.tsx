@@ -69,8 +69,8 @@ export default function CityPanchangPage({
 
   const breadcrumbs = [
     { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: getUIText(currentLang, 'citiesDirectory', 'Cities'), url: '/cities/' },
-    { name: `${city.name} Panchang`, url: `/panchang/${city.id}/` }
+    { name: getUIText(currentLang, 'citiesDirectory', 'Cities'), url: '/cities' },
+    { name: `${city.name} Panchang`, url: `/panchang/${city.id}` }
   ];
 
   // Related cities in same region
@@ -150,13 +150,17 @@ export default function CityPanchangPage({
               <Navigation className="w-4 h-4" />
               <span>{copiedNotification ? '✓ Saved as Current City' : 'Set as My City'}</span>
             </button>
-            <button
-              onClick={() => onNavigate('/choghadiya/' + city.id)}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-bold text-sm border border-white/20 transition-all"
+            <a
+              href={`/choghadiya/${city.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/choghadiya/' + city.id);
+              }}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white font-bold text-sm border border-white/20 transition-all no-underline"
             >
               <Clock className="w-4 h-4 text-amber-300" />
               <span>{city.name.split(',')[0]} Choghadiya</span>
-            </button>
+            </a>
           </div>
         </div>
       </div>
@@ -353,13 +357,17 @@ export default function CityPanchangPage({
               Local sunrise at {panchang.sunrise} and sunset at {panchang.sunset} ({city.timezone})
             </p>
           </div>
-          <button
-            onClick={() => onNavigate('/choghadiya/' + city.id)}
+          <a
+            href={`/choghadiya/${city.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/choghadiya/' + city.id);
+            }}
             className="inline-flex items-center gap-1 text-xs font-bold text-[#9A3412] hover:underline self-start sm:self-auto"
           >
             <span>Full Choghadiya Page</span>
             <ChevronRight className="w-4 h-4" />
-          </button>
+          </a>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -458,10 +466,14 @@ export default function CityPanchangPage({
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {siblingCities.map((sib) => (
-              <button
+              <a
                 key={sib.id}
-                onClick={() => onNavigate('/panchang/' + sib.id)}
-                className="p-3 bg-white rounded-2xl border border-stone-200/90 hover:border-[#9A3412] hover:bg-amber-50/30 transition-all text-left shadow-2xs group flex flex-col justify-between"
+                href={`/panchang/${sib.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/panchang/' + sib.id);
+                }}
+                className="p-3 bg-white rounded-2xl border border-stone-200/90 hover:border-[#9A3412] hover:bg-amber-50/30 transition-all text-left shadow-2xs group flex flex-col justify-between no-underline"
               >
                 <div className="text-xs font-bold text-stone-900 group-hover:text-[#9A3412] font-serif truncate">
                   {sib.name}
@@ -470,7 +482,7 @@ export default function CityPanchangPage({
                   <span>{sib.state}</span>
                   <span className="font-bold text-[#9A3412] opacity-0 group-hover:opacity-100 transition-opacity">→</span>
                 </div>
-              </button>
+              </a>
             ))}
           </div>
         </section>

@@ -142,6 +142,32 @@ export function saveTrendingArticles(articles: TrendingArticle[]): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(TRENDING_STORAGE_KEY, JSON.stringify(articles));
   window.dispatchEvent(new CustomEvent('nd_trending_updated', { detail: articles }));
+
+  // Also sync to backend
+  try {
+    fetch('/api/admin/articles', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sync_all', articles })
+    }).catch(() => {});
+  } catch {}
+}
+
+export async function syncTrendingArticlesFromServer(): Promise<TrendingArticle[]> {
+  try {
+    const res = await fetch('/api/trending');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.success && Array.isArray(data.data) && data.data.length > 0) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(TRENDING_STORAGE_KEY, JSON.stringify(data.data));
+          window.dispatchEvent(new CustomEvent('nd_trending_updated', { detail: data.data }));
+        }
+        return data.data;
+      }
+    }
+  } catch {}
+  return getTrendingArticles();
 }
 
 export function addTrendingArticle(article: Omit<TrendingArticle, 'id' | 'viewsToday' | 'totalViews' | 'sharesCount' | 'viralityScore' | 'publishedDate'>): TrendingArticle {

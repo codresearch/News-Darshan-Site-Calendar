@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /setup.php
+Disallow: /api/
+Disallow: /config/
+Disallow: /database/
+Disallow: /includes/
+Disallow: /*?q=
+Disallow: /*?search=
+Disallow: /*?s=
+Disallow: /*?filter=
+
+Sitemap: https://www.newsdarshan.in/sitemap.xml
+Sitemap: https://www.newsdarshan.in/sitemap-calendar.xml
+Sitemap: https://www.newsdarshan.in/sitemap-cities.xml
+Sitemap: https://www.newsdarshan.in/sitemap-festivals.xml
+Sitemap: https://www.newsdarshan.in/sitemap-panchang.xml
+Sitemap: https://www.newsdarshan.in/sitemap-regional.xml
+Sitemap: https://www.newsdarshan.in/sitemap-muhurat.xml
+Sitemap: https://www.newsdarshan.in/sitemap-rashifal.xml
+Sitemap: https://www.newsdarshan.in/sitemap-pages.xml

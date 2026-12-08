@@ -1,11 +1,31 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { MONTH_NAMES, MONTH_DISPLAY_NAMES } from '../utils/seoEngine';
+import { getSiteBranding, SiteBrandingConfig } from '../utils/brandingService';
+import { getAdminMasterConfig, AdminMasterConfig } from '../utils/adminMasterStore';
 
 interface FooterProps {
   onNavigate: (path: string) => void;
 }
 
 export default function Footer({ onNavigate }: FooterProps) {
+  const [adminConfig, setAdminConfig] = useState<AdminMasterConfig>(getAdminMasterConfig);
+  const [branding, setBranding] = useState<SiteBrandingConfig>(getSiteBranding);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setAdminConfig(getAdminMasterConfig());
+      setBranding(getSiteBranding());
+    };
+    window.addEventListener('nd_admin_master_updated', handleUpdate);
+    window.addEventListener('nd_branding_updated', handleUpdate);
+    window.addEventListener('nd_admin_dispatched', handleUpdate);
+    return () => {
+      window.removeEventListener('nd_admin_master_updated', handleUpdate);
+      window.removeEventListener('nd_branding_updated', handleUpdate);
+      window.removeEventListener('nd_admin_dispatched', handleUpdate);
+    };
+  }, []);
+
   const handleNav = (path: string, e: React.MouseEvent) => {
     e.preventDefault();
     onNavigate(path);
@@ -33,7 +53,7 @@ export default function Footer({ onNavigate }: FooterProps) {
                   Full 2027 Calendar
                 </a>
               </li>
-              {MONTH_NAMES.slice(0, 6).map((m) => (
+              {MONTH_NAMES.map((m) => (
                 <li key={m}>
                   <a
                     href={`/hindu-calendar-2027/${m}`}
@@ -44,15 +64,6 @@ export default function Footer({ onNavigate }: FooterProps) {
                   </a>
                 </li>
               ))}
-              <li>
-                <a
-                  href="/hindu-calendar-2027/july"
-                  onClick={(e) => handleNav('/hindu-calendar-2027/july', e)}
-                  className="hover:text-white transition-colors"
-                >
-                  July – Dec 2027
-                </a>
-              </li>
             </ul>
           </div>
 
@@ -134,6 +145,33 @@ export default function Footer({ onNavigate }: FooterProps) {
                   Malayalam Calendar 2027
                 </a>
               </li>
+              <li>
+                <a
+                  href="/punjabi-calendar-2027"
+                  onClick={(e) => handleNav('/punjabi-calendar-2027', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  Punjabi Calendar 2027
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/iskcon-calendar-2027"
+                  onClick={(e) => handleNav('/iskcon-calendar-2027', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  ISKCON Calendar 2027
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/nepali-calendar-2027"
+                  onClick={(e) => handleNav('/nepali-calendar-2027', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  Nepali Calendar 2083–2084
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -150,6 +188,15 @@ export default function Footer({ onNavigate }: FooterProps) {
                   className="hover:text-white transition-colors"
                 >
                   Today's Panchang
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/panchang"
+                  onClick={(e) => handleNav('/panchang', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  Daily Vedic Panchang
                 </a>
               </li>
               <li>
@@ -208,11 +255,29 @@ export default function Footer({ onNavigate }: FooterProps) {
               </li>
               <li>
                 <a
+                  href="/holidays"
+                  onClick={(e) => handleNav('/holidays', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  Indian Public Holidays 2027
+                </a>
+              </li>
+              <li>
+                <a
                   href="/temples"
                   onClick={(e) => handleNav('/temples', e)}
                   className="hover:text-[#E8602E] font-medium transition-colors"
                 >
                   Famous Temples & Timings
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/articles"
+                  onClick={(e) => handleNav('/articles', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  Vedic Knowledge Articles
                 </a>
               </li>
             </ul>
@@ -305,6 +370,24 @@ export default function Footer({ onNavigate }: FooterProps) {
                   Shubh Muhurat 2027
                 </a>
               </li>
+              <li>
+                <a
+                  href="/baby-names"
+                  onClick={(e) => handleNav('/baby-names', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  Nakshatra Baby Names
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/tools"
+                  onClick={(e) => handleNav('/tools', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  All Astrology Tools Hub
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -317,6 +400,15 @@ export default function Footer({ onNavigate }: FooterProps) {
               NewsDarshan is dedicated to high-precision Vedic astronomical timekeeping, authentic festival dates, and zero-hallucination astrological knowledge grounded in Surya Siddhanta and modern ephemeris models.
             </p>
             <ul className="space-y-1.5 text-xs text-stone-400">
+              <li>
+                <a
+                  href="/sitemap"
+                  onClick={(e) => handleNav('/sitemap', e)}
+                  className="text-amber-400 font-semibold hover:text-white transition-colors"
+                >
+                  ★ HTML Sitemap Directory
+                </a>
+              </li>
               <li>
                 <a
                   href="/about"
@@ -387,12 +479,12 @@ export default function Footer({ onNavigate }: FooterProps) {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-serif font-bold text-stone-200">NewsDarshan</span>
+            <span className="font-serif font-bold text-stone-200">{adminConfig.siteName || branding.brandName || 'NewsDarshan'}</span>
             <span>·</span>
-            <span>www.newsdarshan.in</span>
+            <span>{adminConfig.siteTagline || branding.tagline || 'Vedic Calendar & Panchang'}</span>
           </div>
           <div>
-            © {new Date().getFullYear()} NewsDarshan. All rights reserved.
+            {adminConfig.footerCopyright || `© ${new Date().getFullYear()} ${adminConfig.siteName || 'NewsDarshan'}. All rights reserved.`}
           </div>
         </div>
 

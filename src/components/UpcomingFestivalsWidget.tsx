@@ -41,6 +41,10 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
   };
 
   const activeList = getActiveList();
+  const nextFestival = milestones.nextFestival;
+  const nextPurnima = milestones.nextPurnima;
+  const nextEkadashi = milestones.nextEkadashi;
+  const nextAmavasya = milestones.nextAmavasya;
 
   return (
     <section className="rounded-3xl bg-gradient-to-b from-[#FFFDF9] via-[#FAF4EC] to-[#F5EBE1] border-2 border-[#E7D0AB] p-6 sm:p-9 shadow-md space-y-7 relative overflow-hidden">
@@ -98,9 +102,9 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
       {/* 4 CORE SPOTLIGHT CARDS (Next Festival, Next Purnima in Days, Next Ekadashi, Next Amavasya) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
         {/* 1. NEXT FESTIVAL */}
-        {milestones.nextFestival && (
+        {nextFestival && (
           <div
-            onClick={() => onNavigate(milestones.nextFestival.url)}
+            onClick={() => onNavigate(nextFestival.url)}
             className="p-5 bg-gradient-to-br from-amber-500/10 via-white to-amber-50 rounded-2xl border-2 border-amber-300 hover:border-[#9A3412] hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
           >
             <div>
@@ -110,30 +114,30 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
                   <span>{isMarathi ? 'पुढील प्रमुख सण' : isHindi ? 'अगला प्रमुख पर्व' : 'Next Festival'}</span>
                 </span>
                 <span className="px-2.5 py-1 rounded-full text-xs font-black bg-[#9A3412] text-white shadow-xs animate-pulse">
-                  {milestones.nextFestival.daysRemaining === 0
+                  {nextFestival.daysRemaining === 0
                     ? 'TODAY!'
-                    : milestones.nextFestival.daysRemaining === 1
+                    : nextFestival.daysRemaining === 1
                     ? 'TOMORROW!'
-                    : `In ${milestones.nextFestival.daysRemaining} Days`}
+                    : `In ${nextFestival.daysRemaining} Days`}
                 </span>
               </div>
 
               <h3 className="text-lg sm:text-xl font-bold text-stone-900 group-hover:text-[#9A3412] font-serif transition-colors leading-tight">
-                {milestones.nextFestival.name}
+                {nextFestival.name}
               </h3>
-              {milestones.nextFestival.nameHi && (
+              {nextFestival.nameHi && (
                 <div className="text-xs font-serif text-stone-600 mt-0.5">
-                  {milestones.nextFestival.nameHi}
+                  {nextFestival.nameHi}
                 </div>
               )}
 
               <div className="text-xs font-bold text-stone-800 mt-2 font-mono flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-[#9A3412]" />
-                <span>{milestones.nextFestival.dateStr} · {milestones.nextFestival.dayOfWeek}</span>
+                <span>{nextFestival.dateStr} · {nextFestival.dayOfWeek}</span>
               </div>
 
               <p className="text-xs text-stone-600 mt-2 line-clamp-2 leading-relaxed">
-                {milestones.nextFestival.description}
+                {nextFestival.description}
               </p>
             </div>
 
@@ -144,10 +148,10 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
           </div>
         )}
 
-        {/* 2. NEXT PURNIMA IN DAYS (User specifically requested: "next purnima in days like") */}
-        {milestones.nextPurnima && (
+        {/* 2. NEXT PURNIMA IN DAYS */}
+        {nextPurnima && (
           <div
-            onClick={() => onNavigate(milestones.nextPurnima.url)}
+            onClick={() => onNavigate(nextPurnima.url)}
             className="p-5 bg-gradient-to-br from-yellow-500/10 via-white to-yellow-50 rounded-2xl border-2 border-yellow-400 hover:border-amber-600 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
           >
             <div>
@@ -157,25 +161,25 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
                   <span>{isMarathi ? 'पुढील पौर्णिमा' : isHindi ? 'अगली पूर्णिमा' : 'Next Purnima'}</span>
                 </span>
                 <span className="px-2.5 py-1 rounded-full text-xs font-black bg-amber-600 text-white shadow-xs">
-                  {milestones.nextPurnima.daysRemaining === 0
+                  {nextPurnima.daysRemaining === 0
                     ? 'TODAY (आज)'
-                    : milestones.nextPurnima.daysRemaining === 1
+                    : nextPurnima.daysRemaining === 1
                     ? 'TOMORROW (कल)'
-                    : `In ${milestones.nextPurnima.daysRemaining} Days`}
+                    : `In ${nextPurnima.daysRemaining} Days`}
                 </span>
               </div>
 
               <h3 className="text-lg sm:text-xl font-bold text-stone-900 group-hover:text-amber-800 font-serif transition-colors leading-tight">
-                {milestones.nextPurnima.name}
+                {nextPurnima.name}
               </h3>
 
               <div className="text-xs font-bold text-stone-800 mt-2 font-mono flex items-center gap-1">
                 <Moon className="w-3.5 h-3.5 text-amber-600" />
-                <span>{milestones.nextPurnima.dateStr} · {milestones.nextPurnima.dayOfWeek}</span>
+                <span>{nextPurnima.dateStr} · {nextPurnima.dayOfWeek}</span>
               </div>
 
               <div className="mt-2 text-xs font-bold text-amber-900 bg-amber-100/70 p-2 rounded-xl border border-amber-200">
-                {milestones.nextPurnima.paranaOrTithi || `Moonrise: ${milestones.nextPurnima.moonriseTime || 'Evening'}`}
+                {nextPurnima.paranaOrTithi || `Moonrise: ${nextPurnima.moonriseTime || 'Evening'}`}
               </div>
 
               <p className="text-xs text-stone-600 mt-1.5 line-clamp-1">
@@ -191,9 +195,9 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
         )}
 
         {/* 3. NEXT EKADASHI IN DAYS */}
-        {milestones.nextEkadashi && (
+        {nextEkadashi && (
           <div
-            onClick={() => onNavigate(milestones.nextEkadashi.url)}
+            onClick={() => onNavigate(nextEkadashi.url)}
             className="p-5 bg-gradient-to-br from-emerald-500/10 via-white to-emerald-50 rounded-2xl border-2 border-emerald-300 hover:border-emerald-600 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
           >
             <div>
@@ -203,23 +207,23 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
                   <span>{isMarathi ? 'पुढील एकादशी' : isHindi ? 'अगली एकादशी' : 'Next Ekadashi'}</span>
                 </span>
                 <span className="px-2.5 py-1 rounded-full text-xs font-black bg-emerald-700 text-white shadow-xs">
-                  {milestones.nextEkadashi.daysRemaining === 0
+                  {nextEkadashi.daysRemaining === 0
                     ? 'TODAY'
-                    : `In ${milestones.nextEkadashi.daysRemaining} Days`}
+                    : `In ${nextEkadashi.daysRemaining} Days`}
                 </span>
               </div>
 
               <h3 className="text-lg sm:text-xl font-bold text-stone-900 group-hover:text-emerald-800 font-serif transition-colors leading-tight">
-                {milestones.nextEkadashi.name}
+                {nextEkadashi.name}
               </h3>
 
               <div className="text-xs font-bold text-stone-800 mt-2 font-mono flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-emerald-700" />
-                <span>{milestones.nextEkadashi.dateStr} · {milestones.nextEkadashi.dayOfWeek}</span>
+                <span>{nextEkadashi.dateStr} · {nextEkadashi.dayOfWeek}</span>
               </div>
 
               <div className="mt-2 text-xs font-bold text-emerald-900 bg-emerald-100/70 p-2 rounded-xl border border-emerald-200">
-                {milestones.nextEkadashi.paranaOrTithi || 'Dedicated to Lord Vishnu'}
+                {nextEkadashi.paranaOrTithi || 'Dedicated to Lord Vishnu'}
               </div>
 
               <p className="text-xs text-stone-600 mt-1.5 line-clamp-1">
@@ -235,9 +239,9 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
         )}
 
         {/* 4. NEXT AMAVASYA */}
-        {milestones.nextAmavasya && (
+        {nextAmavasya && (
           <div
-            onClick={() => onNavigate(milestones.nextAmavasya.url)}
+            onClick={() => onNavigate(nextAmavasya.url)}
             className="p-5 bg-gradient-to-br from-purple-500/10 via-white to-purple-50 rounded-2xl border-2 border-purple-300 hover:border-purple-600 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
           >
             <div>
@@ -247,23 +251,23 @@ export default function UpcomingFestivalsWidget({ currentLang, onNavigate }: Upc
                   <span>{isMarathi ? 'पुढील अमावास्या' : isHindi ? 'अगली अमावस्या' : 'Next Amavasya'}</span>
                 </span>
                 <span className="px-2.5 py-1 rounded-full text-xs font-black bg-purple-700 text-white shadow-xs">
-                  {milestones.nextAmavasya.daysRemaining === 0
+                  {nextAmavasya.daysRemaining === 0
                     ? 'TODAY'
-                    : `In ${milestones.nextAmavasya.daysRemaining} Days`}
+                    : `In ${nextAmavasya.daysRemaining} Days`}
                 </span>
               </div>
 
               <h3 className="text-lg sm:text-xl font-bold text-stone-900 group-hover:text-purple-800 font-serif transition-colors leading-tight">
-                {milestones.nextAmavasya.name}
+                {nextAmavasya.name}
               </h3>
 
               <div className="text-xs font-bold text-stone-800 mt-2 font-mono flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-purple-700" />
-                <span>{milestones.nextAmavasya.dateStr} · {milestones.nextAmavasya.dayOfWeek}</span>
+                <span>{nextAmavasya.dateStr} · {nextAmavasya.dayOfWeek}</span>
               </div>
 
               <p className="text-xs text-stone-600 mt-2 line-clamp-2 leading-relaxed">
-                {milestones.nextAmavasya.description}
+                {nextAmavasya.description}
               </p>
             </div>
 

@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { FESTIVALS_2027 } from '../data/calendarData';
+import { useState, useEffect } from 'react';
 import { FestivalEvent, LanguageCode } from '../types';
+import { getAllActiveFestivals } from '../utils/festivalService';
 import { getUIText, getWeekdayLocalized } from '../data/localization';
 import {
   getFestivalName,
@@ -30,10 +30,23 @@ const CATEGORY_TRANSLATIONS: Record<string, Partial<Record<LanguageCode, string>
 export default function FestivalsPage({ currentLang = 'en', onNavigate }: FestivalsPageProps) {
   const [filterCategory, setFilterCategory] = useState<string>('All');
   const [searchTerm, setSearchTerm] = useState('');
+  const [festivalsList, setFestivalsList] = useState<FestivalEvent[]>(getAllActiveFestivals);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setFestivalsList(getAllActiveFestivals());
+    };
+    window.addEventListener('nd_festivals_updated', handleUpdate);
+    window.addEventListener('nd_admin_dispatched', handleUpdate);
+    return () => {
+      window.removeEventListener('nd_festivals_updated', handleUpdate);
+      window.removeEventListener('nd_admin_dispatched', handleUpdate);
+    };
+  }, []);
 
   const rawCategories = ['All', 'Major', 'Deity', 'Vrat', 'Sankranti'];
 
-  const filtered = FESTIVALS_2027.filter((f) => {
+  const filtered = festivalsList.filter((f) => {
     const matchesCat = filterCategory === 'All' || f.category === filterCategory;
     const localizedName = getFestivalName(f, currentLang);
     const matchesSearch =
@@ -45,7 +58,7 @@ export default function FestivalsPage({ currentLang = 'en', onNavigate }: Festiv
 
   const breadcrumbs = [
     { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: `${getUIText(currentLang, 'festivals', 'Festivals')} 2027`, url: '/festivals/2027/' }
+    { name: `${getUIText(currentLang, 'festivals', 'Festivals')} 2027`, url: '/festivals/2027' }
   ];
 
   return (
@@ -119,10 +132,14 @@ export default function FestivalsPage({ currentLang = 'en', onNavigate }: Festiv
           const categoryLabel = CATEGORY_TRANSLATIONS[fest.category]?.[currentLang] || fest.category;
 
           return (
-            <div
+            <a
               key={fest.id}
-              onClick={() => onNavigate(`/festivals/${fest.slug}`)}
-              className="p-5 bg-white rounded-xl border border-stone-200 hover:border-[#9A3412] transition-all cursor-pointer group flex flex-col justify-between"
+              href={`/festivals/${fest.slug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/festivals/${fest.slug}`);
+              }}
+              className="p-5 bg-white rounded-xl border border-stone-200 hover:border-[#9A3412] transition-all cursor-pointer group flex flex-col justify-between no-underline"
             >
               <div>
                 <div className="flex items-center justify-between text-xs text-stone-500">
@@ -147,7 +164,7 @@ export default function FestivalsPage({ currentLang = 'en', onNavigate }: Festiv
                 <span>{currentLang === 'mr' ? 'पूजा विधी व मुहूर्त पहा' : currentLang === 'hi' ? 'शुभ पूजा विधि एवं मुहूर्त देखें' : currentLang === 'gu' ? 'પૂજા વિધિ અને મુહૂર્ત જુઓ' : 'Shubh Puja Vidhi & Muhurat'}</span>
                 <ChevronRight className="w-4 h-4 text-stone-400 group-hover:translate-x-1 transition-transform" />
               </div>
-            </div>
+            </a>
           );
         })}
       </div>
@@ -171,7 +188,8 @@ export function FestivalDetailPage({
   currentLang?: LanguageCode;
   onNavigate: (path: string) => void;
 }) {
-  const fest = FESTIVALS_2027.find((f) => f.slug === slug) || FESTIVALS_2027[0];
+  const allActive = getAllActiveFestivals();
+  const fest = allActive.find((f) => f.slug === slug) || allActive[0];
   const localizedName = getFestivalName(fest, currentLang);
   const localizedSummary = getFestivalSummary(fest, currentLang);
   const localizedShubhMuhurat = getFestivalShubhMuhurat(fest, currentLang);
@@ -179,8 +197,8 @@ export function FestivalDetailPage({
 
   const breadcrumbs = [
     { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: getUIText(currentLang, 'festivals', 'Festivals'), url: '/festivals/2027/' },
-    { name: localizedName, url: `/festivals/${fest.slug}/` }
+    { name: getUIText(currentLang, 'festivals', 'Festivals'), url: '/festivals/2027' },
+    { name: localizedName, url: `/festivals/${fest.slug}` }
   ];
 
   const localizedDay = getWeekdayLocalized(fest.dayOfWeek2027, currentLang);

@@ -46,7 +46,7 @@ export function addCustomFestival(fest: {
   name: string;
   nameHi?: string;
   date2027: string;
-  category: 'Major' | 'Deity' | 'Vrat' | 'Purnima' | 'Ekadashi' | 'Amavasya';
+  category: 'Major' | 'Deity' | 'Vrat' | 'Purnima' | 'Ekadashi' | 'Amavasya' | 'Jayanti' | 'Regional' | 'Sankranti';
   hinduMonth?: string;
   tithiText?: string;
   description?: string;
@@ -62,13 +62,18 @@ export function addCustomFestival(fest: {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+  const mappedCategory: FestivalEvent['category'] = 
+    fest.category === 'Purnima' || fest.category === 'Ekadashi' || fest.category === 'Amavasya'
+      ? 'Vrat'
+      : (fest.category as FestivalEvent['category']);
+
   const newEntry: FestivalEvent = {
     id,
     name: fest.name,
     nameHi: fest.nameHi,
     date2027: fest.date2027,
     dayOfWeek2027: dayOfWeek,
-    category: fest.category,
+    category: mappedCategory,
     tithiText: fest.tithiText || 'Shubh Tithi',
     hinduMonth: month,
     summary: fest.description || `Celebration of ${fest.name} with sacred puja rituals and shubh muhurat.`,
@@ -83,6 +88,15 @@ export function addCustomFestival(fest: {
     localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(custom));
     window.dispatchEvent(new CustomEvent('nd_festivals_updated'));
   }
+
+  // Also post to backend
+  try {
+    fetch('/api/admin/festivals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'add', festival: newEntry })
+    }).catch(() => {});
+  } catch {}
 
   return newEntry;
 }
@@ -103,6 +117,15 @@ export function removeFestivalById(id: string): void {
   }
 
   window.dispatchEvent(new CustomEvent('nd_festivals_updated'));
+
+  // Also post to backend
+  try {
+    fetch('/api/admin/festivals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete', id })
+    }).catch(() => {});
+  } catch {}
 }
 
 export function restoreFestivalById(id: string): void {
@@ -111,6 +134,15 @@ export function restoreFestivalById(id: string): void {
   const deletedIds = getDeletedFestivalIds().filter((d) => d !== id);
   localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify(deletedIds));
   window.dispatchEvent(new CustomEvent('nd_festivals_updated'));
+
+  // Also post to backend
+  try {
+    fetch('/api/admin/festivals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'restore', id })
+    }).catch(() => {});
+  } catch {}
 }
 
 export function resetFestivalsToDefault(): void {
@@ -118,4 +150,33 @@ export function resetFestivalsToDefault(): void {
   localStorage.removeItem(STORAGE_CUSTOM_KEY);
   localStorage.removeItem(STORAGE_DELETED_KEY);
   window.dispatchEvent(new CustomEvent('nd_festivals_updated'));
+
+  // Also post to backend
+  try {
+    fetch('/api/admin/festivals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reset' })
+    }).catch(() => {});
+  } catch {}
 }
+
+export async function syncFestivalsFromServer(): Promise<FestivalEvent[]> {
+  try {
+    const res = await fetch('/api/admin/festivals');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.success) {
+        if (typeof window !== 'undefined') {
+          if (Array.isArray(data.deletedIds)) {
+            localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify(data.deletedIds));
+          }
+          window.dispatchEvent(new CustomEvent('nd_festivals_updated'));
+        }
+        return getAllActiveFestivals();
+      }
+    }
+  } catch {}
+  return getAllActiveFestivals();
+}
+

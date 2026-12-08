@@ -6,17 +6,20 @@ interface SEOHeadProps {
   meta: SEOMetadata;
 }
 
-const SUPPORTED_LANG_CODES = ['en', 'hi', 'mr', 'gu', 'te', 'ta', 'bn', 'kn', 'ml', 'or', 'pa', 'sa'];
-
 export default function SEOHead({ meta }: SEOHeadProps) {
   useEffect(() => {
     // 1. Update Document Title
     document.title = meta.title;
 
-    // 2. Helper to set or create meta tags
+    // 2. Helper to set or create meta tags without duplicates
     const setMetaTag = (name: string, content: string, isProperty = false) => {
       const attr = isProperty ? 'property' : 'name';
-      let element = document.querySelector(`meta[${attr}="${name}"]`) as HTMLMetaElement | null;
+      const matches = document.querySelectorAll(`meta[${attr}="${name}"]`);
+      let element = matches[0] as HTMLMetaElement | null;
+      // Remove any duplicate meta tags injected previously
+      for (let i = 1; i < matches.length; i++) {
+        matches[i].remove();
+      }
       if (!element) {
         element = document.createElement('meta');
         element.setAttribute(attr, name);
@@ -25,25 +28,41 @@ export default function SEOHead({ meta }: SEOHeadProps) {
       element.content = content;
     };
 
+    const ogTitle = meta.ogTitle || meta.title;
+    const ogDesc = meta.ogDescription || meta.description;
+    const ogImg = meta.ogImage || `${SITE_URL}/og-image.jpg`;
+    const ogType = meta.ogType || (meta.schemaType === 'Article' ? 'article' : 'website');
+
     // Standard Meta
     setMetaTag('description', meta.description);
     setMetaTag('robots', meta.robots || 'index, follow');
 
     // OpenGraph
-    setMetaTag('og:title', meta.ogTitle || meta.title, true);
-    setMetaTag('og:description', meta.ogDescription || meta.description, true);
+    setMetaTag('og:title', ogTitle, true);
+    setMetaTag('og:description', ogDesc, true);
     setMetaTag('og:url', meta.canonicalUrl, true);
-    setMetaTag('og:type', 'website', true);
+    setMetaTag('og:type', ogType, true);
     setMetaTag('og:site_name', 'NewsDarshan', true);
     setMetaTag('og:locale', 'en_IN', true);
+    setMetaTag('og:image', ogImg, true);
+    setMetaTag('og:image:width', '1200', true);
+    setMetaTag('og:image:height', '630', true);
+    setMetaTag('og:image:type', 'image/jpeg', true);
+    setMetaTag('og:image:alt', meta.h1 || meta.title, true);
 
     // Twitter Cards
     setMetaTag('twitter:card', 'summary_large_image');
-    setMetaTag('twitter:title', meta.title);
-    setMetaTag('twitter:description', meta.description);
+    setMetaTag('twitter:site', '@newsdarshan');
+    setMetaTag('twitter:title', ogTitle);
+    setMetaTag('twitter:description', ogDesc);
+    setMetaTag('twitter:image', ogImg);
 
-    // Canonical link tag (Prevent duplicate content penalties)
-    let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    // Canonical link tag (deduplicated)
+    const canonicals = document.querySelectorAll('link[rel="canonical"]');
+    let canonical = canonicals[0] as HTMLLinkElement | null;
+    for (let i = 1; i < canonicals.length; i++) {
+      canonicals[i].remove();
+    }
     if (!canonical) {
       canonical = document.createElement('link');
       canonical.rel = 'canonical';
@@ -51,27 +70,8 @@ export default function SEOHead({ meta }: SEOHeadProps) {
     }
     canonical.href = meta.canonicalUrl;
 
-    // Multi-Language Hreflang Alternate Tags
-    SUPPORTED_LANG_CODES.forEach((lang) => {
-      let hreflangTag = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`) as HTMLLinkElement | null;
-      if (!hreflangTag) {
-        hreflangTag = document.createElement('link');
-        hreflangTag.rel = 'alternate';
-        hreflangTag.hreflang = lang;
-        document.head.appendChild(hreflangTag);
-      }
-      hreflangTag.href = `${meta.canonicalUrl}?lang=${lang}`;
-    });
-
-    // x-default hreflang
-    let xDefaultTag = document.querySelector('link[rel="alternate"][hreflang="x-default"]') as HTMLLinkElement | null;
-    if (!xDefaultTag) {
-      xDefaultTag = document.createElement('link');
-      xDefaultTag.rel = 'alternate';
-      xDefaultTag.hreflang = 'x-default';
-      document.head.appendChild(xDefaultTag);
-    }
-    xDefaultTag.href = meta.canonicalUrl;
+    // Remove any stale ?lang= hreflang alternates that point to non-canonical query URLs
+    document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
 
     // JSON-LD Structured Data
     let scriptTag = document.getElementById('nd-schema-jsonld') as HTMLScriptElement | null;
@@ -82,9 +82,6 @@ export default function SEOHead({ meta }: SEOHeadProps) {
       document.head.appendChild(scriptTag);
     }
     scriptTag.textContent = generateSchemaLD(meta);
-
-    // Scroll to top on route change
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [meta]);
 
   return null;

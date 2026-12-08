@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "vite build",
+    "build:hostinger": "vite build && node scripts/prepare-hostinger.js",
     "preview": "vite preview",
     "start": "tsx server.ts",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist public_html",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

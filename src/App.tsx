@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { LanguageCode, CityInfo, NotificationSettings } from './types';
 import { CITIES } from './data/panchangEngine';
 import { getSEOMetadataForPath } from './utils/seoEngine';
@@ -13,14 +13,20 @@ import { findMatchingRedirect, recordRedirectHit } from './utils/seoControlStore
 import Header from './components/Header';
 import Footer from './components/Footer';
 import SEOHead from './components/SEOHead';
+import GlobalAnnouncementBar from './components/GlobalAnnouncementBar';
+import StickyAnchorAd from './components/StickyAnchorAd';
 import CitySelectorModal from './components/CitySelectorModal';
 import NotificationModal from './components/NotificationModal';
 import MoonPhaseTracker from './components/MoonPhaseTracker';
 import SunVisualization from './components/SunVisualization';
 import Breadcrumbs from './components/Breadcrumbs';
 import { getUIText } from './data/localization';
+import { syncSettingsFromServer } from './utils/siteSettingsService';
+import { syncMasterConfigFromServer } from './utils/adminMasterStore';
+import { syncFestivalsFromServer } from './utils/festivalService';
+import { syncTrendingArticlesFromServer } from './utils/trendingArticlesService';
 
-// Pages
+// Pages (Core entry pages loaded immediately; specialized route modules split into lazy chunks)
 import HomePage from './pages/HomePage';
 import TodayPage from './pages/TodayPage';
 import CityPanchangPage from './pages/CityPanchangPage';
@@ -29,20 +35,21 @@ import CalendarMonthPage from './pages/CalendarMonthPage';
 import RegionalCalendarPage from './pages/RegionalCalendarPage';
 import FestivalsPage, { FestivalDetailPage } from './pages/FestivalsPage';
 import ChoghadiyaPage from './pages/ChoghadiyaPage';
-import MuhuratPage from './pages/MuhuratPage';
-import VratHubPage from './pages/VratHubPage';
-import VratDetailPage from './pages/VratDetailPage';
-import HolidaysPage from './pages/HolidaysPage';
-import RashifalPage from './pages/RashifalPage';
-import BabyNamesPage from './pages/BabyNamesPage';
-import ToolsPage from './pages/ToolsPage';
-import TemplesPage from './pages/TemplesPage';
-import TempleDetailPage from './pages/TempleDetailPage';
-import AdminPage from './pages/AdminPage';
-import EEATPages from './pages/EEATPages';
-import SitemapPage from './pages/SitemapPage';
 import { recordPageView } from './utils/analyticsTracker';
 import { detectUserCity } from './utils/geoLocator';
+
+const MuhuratPage = lazy(() => import('./pages/MuhuratPage'));
+const VratHubPage = lazy(() => import('./pages/VratHubPage'));
+const VratDetailPage = lazy(() => import('./pages/VratDetailPage'));
+const HolidaysPage = lazy(() => import('./pages/HolidaysPage'));
+const RashifalPage = lazy(() => import('./pages/RashifalPage'));
+const BabyNamesPage = lazy(() => import('./pages/BabyNamesPage'));
+const ToolsPage = lazy(() => import('./pages/ToolsPage'));
+const TemplesPage = lazy(() => import('./pages/TemplesPage'));
+const TempleDetailPage = lazy(() => import('./pages/TempleDetailPage'));
+const EEATPages = lazy(() => import('./pages/EEATPages'));
+const SitemapPage = lazy(() => import('./pages/SitemapPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 export default function App() {
   // Current route pathname
@@ -66,7 +73,7 @@ export default function App() {
       const saved = localStorage.getItem('nd_lang') as LanguageCode;
       if (saved) return saved;
     }
-    return 'en';
+    return 'hi'; // Default to authentic Hindi
   });
 
   // User Notification Settings
@@ -113,6 +120,11 @@ export default function App() {
       }
     };
     initLocation();
+    // Sync initial state from backend
+    syncMasterConfigFromServer();
+    syncSettingsFromServer();
+    syncFestivalsFromServer();
+    syncTrendingArticlesFromServer();
   }, []);
 
   // Check and execute URL redirects (301/302/307/308)
@@ -168,9 +180,15 @@ export default function App() {
       }
     }
 
-    if (resolvedPath === currentPath) return;
+    if (resolvedPath === currentPath) {
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
     if (typeof window !== 'undefined') {
       window.history.pushState({}, '', resolvedPath);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     setCurrentPath(resolvedPath);
   };
@@ -214,7 +232,11 @@ export default function App() {
   );
 
   const effectiveCity = routeCity || foundCityInPath || currentCity;
-  const seoMeta = getSEOMetadataForPath(cleanPath, effectiveCity);
+  const baseSeoMeta = getSEOMetadataForPath(cleanPath, effectiveCity);
+  const hasSearchQuery = typeof window !== 'undefined' && window.location.search.trim().length > 1;
+  const seoMeta = hasSearchQuery && !baseSeoMeta.robots
+    ? { ...baseSeoMeta, robots: 'noindex, follow' }
+    : baseSeoMeta;
 
   const renderContent = () => {
     // 0. City Directory or City Hub
@@ -223,6 +245,7 @@ export default function App() {
         <SitemapPage
           currentLang={currentLang}
           onNavigate={handleNavigate}
+          isCitiesDirectory={true}
         />
       );
     }
@@ -405,6 +428,7 @@ export default function App() {
           currentLang={currentLang}
           onNavigate={handleNavigate}
           onOpenCityModal={() => setCityModalOpen(true)}
+          isPanchangHub={true}
         />
       );
     }
@@ -467,10 +491,18 @@ export default function App() {
           <Breadcrumbs
             items={[
               { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-              { name: currentLang === 'mr' ? 'चंद्र दर्शन व तिथी' : currentLang === 'hi' ? 'चन्द्र दर्शन एवं तिथि' : 'Moon Phase Tracker (चन्द्र दर्शन)', url: '/moon-phase/' }
+              { name: currentLang === 'mr' ? 'चंद्र दर्शन व तिथी' : currentLang === 'hi' ? 'चन्द्र दर्शन एवं तिथि' : 'Moon Phase Tracker (चन्द्र दर्शन)', url: '/moon-phase' }
             ]}
             onNavigate={handleNavigate}
           />
+          <div className="p-6 sm:p-8 bg-gradient-to-r from-[#FAF1EC] via-[#F5ECE5] to-[#FAF1EC] rounded-3xl border border-[#E8DCD4]">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-stone-900 font-serif">
+              {seoMeta.h1}
+            </h1>
+            <p className="text-xs sm:text-sm text-stone-600 mt-2 max-w-3xl leading-relaxed">
+              {seoMeta.description}
+            </p>
+          </div>
           <MoonPhaseTracker
             selectedCity={currentCity}
             currentLang={currentLang}
@@ -487,10 +519,18 @@ export default function App() {
           <Breadcrumbs
             items={[
               { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-              { name: currentLang === 'mr' ? 'सूर्य स्थिती व खगोलीय चाप' : currentLang === 'hi' ? 'सूर्य स्थिति एवं खगोलीय चाप' : 'Sun Visualization (सूर्य चाप)', url: '/sun-visualization/' }
+              { name: currentLang === 'mr' ? 'सूर्य स्थिती व खगोलीय चाप' : currentLang === 'hi' ? 'सूर्य स्थिति एवं खगोलीय चाप' : 'Sun Visualization (सूर्य चाप)', url: '/sun-visualization' }
             ]}
             onNavigate={handleNavigate}
           />
+          <div className="p-6 sm:p-8 bg-gradient-to-r from-[#FAF1EC] via-[#F5ECE5] to-[#FAF1EC] rounded-3xl border border-[#E8DCD4]">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-stone-900 font-serif">
+              {seoMeta.h1}
+            </h1>
+            <p className="text-xs sm:text-sm text-stone-600 mt-2 max-w-3xl leading-relaxed">
+              {seoMeta.description}
+            </p>
+          </div>
           <SunVisualization
             selectedCity={currentCity}
             currentLang={currentLang}
@@ -651,7 +691,10 @@ export default function App() {
       return <TemplesPage currentLang={currentLang} onNavigate={handleNavigate} />;
     }
 
-    // 15. Articles
+    // 15. Articles Hub & Detail
+    if (cleanPath === '/articles') {
+      return <EEATPages pageType="articles" onNavigate={handleNavigate} />;
+    }
     const artMatch = cleanPath.match(/^\/articles\/([a-z0-9-]+)$/);
     if (artMatch) {
       return <EEATPages pageType="article" slug={artMatch[1]} onNavigate={handleNavigate} />;
@@ -667,7 +710,11 @@ export default function App() {
 
     // 17. Admin Console
     if (cleanPath === '/admin') {
-      return <AdminPage onNavigate={handleNavigate} />;
+      return (
+        <Suspense fallback={<div className="p-8 text-center text-sm text-stone-600">Loading Admin Console...</div>}>
+          <AdminPage onNavigate={handleNavigate} />
+        </Suspense>
+      );
     }
 
     // 18. HTML Sitemap Index
@@ -675,14 +722,48 @@ export default function App() {
       return <SitemapPage currentLang={currentLang} onNavigate={handleNavigate} />;
     }
 
-    // Default Fallback to Homepage
+    // 19. 404 Not Found on unmatched routes
     return (
-      <HomePage
-        currentCity={currentCity}
-        currentLang={currentLang}
-        onNavigate={handleNavigate}
-        onOpenCityModal={() => setCityModalOpen(true)}
-      />
+      <div className="py-16 text-center space-y-6 bg-white rounded-3xl border border-stone-200 p-8 shadow-xs max-w-2xl mx-auto">
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-stone-900 font-serif">
+          {seoMeta.h1}
+        </h1>
+        <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
+          {seoMeta.description}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavigate('/');
+            }}
+            className="px-5 py-2.5 bg-[#9A3412] text-white rounded-xl font-bold text-xs sm:text-sm no-underline"
+          >
+            Today's Panchang
+          </a>
+          <a
+            href="/hindu-calendar-2027"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavigate('/hindu-calendar-2027');
+            }}
+            className="px-5 py-2.5 bg-stone-100 text-stone-800 border border-stone-300 rounded-xl font-bold text-xs sm:text-sm no-underline"
+          >
+            Hindu Calendar 2027
+          </a>
+          <a
+            href="/sitemap"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavigate('/sitemap');
+            }}
+            className="px-5 py-2.5 bg-stone-100 text-stone-800 border border-stone-300 rounded-xl font-bold text-xs sm:text-sm no-underline"
+          >
+            Complete HTML Sitemap
+          </a>
+        </div>
+      </div>
     );
   };
 
@@ -707,11 +788,16 @@ export default function App() {
           ? 'max-w-[1680px] px-4 sm:px-6 lg:px-8 xl:px-10'
           : 'max-w-7xl px-4 sm:px-6 lg:px-8'
       }`}>
-        {renderContent()}
+        <Suspense fallback={<div className="py-12 text-center text-sm text-stone-600">Loading Vedic Almanac...</div>}>
+          {renderContent()}
+        </Suspense>
       </main>
 
       {/* Footer */}
       <Footer onNavigate={handleNavigate} />
+
+      {/* Sticky Bottom Anchor Ad (When enabled in Admin, hidden on /admin) */}
+      {cleanPath !== '/admin' && !currentPath.startsWith('/admin') && <StickyAnchorAd />}
 
       {/* City Switcher Modal */}
       <CitySelectorModal
@@ -719,14 +805,6 @@ export default function App() {
         isOpen={cityModalOpen}
         onClose={() => setCityModalOpen(false)}
         onSelectCity={handleSelectCity}
-      />
-
-      {/* Notification Preferences Modal */}
-      <NotificationModal
-        isOpen={notificationModalOpen}
-        onClose={() => setNotificationModalOpen(false)}
-        settings={notificationSettings}
-        onSaveSettings={handleSaveNotificationSettings}
       />
     </div>
   );

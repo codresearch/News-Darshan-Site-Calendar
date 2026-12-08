@@ -53,17 +53,17 @@ export default function RashifalPage({
   const breadcrumbs = selectedRashi
     ? [
         { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-        { name: getUIText(currentLang, 'rashifal', 'Rashifal'), url: '/rashifal/' },
+        { name: getUIText(currentLang, 'rashifal', 'Rashifal'), url: '/rashifal' },
         {
           name: isMarathi
             ? `${selectedRashi.nameHi} राशी`
             : `${selectedRashi.name} (${selectedRashi.nameHi})`,
-          url: `/rashifal/${selectedRashi.rashiId}-rashi/`
+          url: `/rashifal/${selectedRashi.rashiId}-rashi`
         }
       ]
     : [
         { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-        { name: `${getUIText(currentLang, 'rashifal', 'Rashifal')} 2027`, url: '/rashifal/' }
+        { name: `${getUIText(currentLang, 'rashifal', 'Rashifal')} 2027`, url: '/rashifal' }
       ];
 
   // If viewing single Rashi Detail Page
@@ -327,10 +327,14 @@ export default function RashifalPage({
             const localizedPred = getLocalizedHoroscope(r.rashiId, currentLang);
 
             return (
-              <div
+              <a
                 key={r.rashiId}
-                onClick={() => onNavigate(`/rashifal/${r.rashiId}-rashi`)}
-                className="p-6 bg-white rounded-2xl border border-stone-200 hover:border-[#9A3412] transition-all cursor-pointer group flex flex-col justify-between shadow-2xs hover:shadow-md"
+                href={`/rashifal/${r.rashiId}-rashi`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/rashifal/${r.rashiId}-rashi`);
+                }}
+                className="p-6 bg-white rounded-2xl border border-stone-200 hover:border-[#9A3412] transition-all cursor-pointer group flex flex-col justify-between shadow-2xs hover:shadow-md no-underline"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs text-stone-500 font-medium">
@@ -367,7 +371,7 @@ export default function RashifalPage({
                     <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
-              </div>
+              </a>
             );
           })}
         </div>

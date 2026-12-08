@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MONTH_NAMES, MONTH_DISPLAY_NAMES } from '../utils/seoEngine';
-import { FESTIVALS_2027, EKADASHI_2027, PURNIMA_2027, AMAVASYA_2027 } from '../data/calendarData';
+import { EKADASHI_2027, PURNIMA_2027, AMAVASYA_2027 } from '../data/calendarData';
+import { getAllActiveFestivals } from '../utils/festivalService';
+import { FestivalEvent } from '../types';
 import { getPanchangForDate } from '../data/panchangEngine';
 import { getUIText, getWeekdayLocalized } from '../data/localization';
 import {
@@ -53,7 +55,21 @@ export default function CalendarMonthPage({
   const prevMonthKey = validIndex === 0 ? MONTH_NAMES[11] : MONTH_NAMES[validIndex - 1];
   const nextMonthKey = validIndex === 11 ? MONTH_NAMES[0] : MONTH_NAMES[validIndex + 1];
 
-  const monthFestivals = FESTIVALS_2027.filter((f) => {
+  const [allFestivals, setAllFestivals] = useState<FestivalEvent[]>(getAllActiveFestivals);
+
+  useEffect(() => {
+    const handleUpdate = () => {
+      setAllFestivals(getAllActiveFestivals());
+    };
+    window.addEventListener('nd_festivals_updated', handleUpdate);
+    window.addEventListener('nd_admin_dispatched', handleUpdate);
+    return () => {
+      window.removeEventListener('nd_festivals_updated', handleUpdate);
+      window.removeEventListener('nd_admin_dispatched', handleUpdate);
+    };
+  }, []);
+
+  const monthFestivals = allFestivals.filter((f) => {
     const parts = f.date2027.split('-');
     return parseInt(parts[0], 10) === yearNum && parseInt(parts[1], 10) === validIndex + 1;
   });
@@ -121,22 +137,28 @@ export default function CalendarMonthPage({
               <span>Change City</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => onNavigate(`${cityPathPrefix}/${prevMonthKey}`)}
-            className="flex items-center gap-1 px-3 py-2 bg-white text-xs font-semibold text-stone-700 border border-stone-300 rounded-xl hover:bg-stone-50 transition-colors shadow-2xs"
+          <a
+            href={`${cityPathPrefix}/${prevMonthKey}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(`${cityPathPrefix}/${prevMonthKey}`);
+            }}
+            className="flex items-center gap-1 px-3 py-2 bg-white text-xs font-semibold text-stone-700 border border-stone-300 rounded-xl hover:bg-stone-50 transition-colors shadow-2xs no-underline"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>{MONTH_DISPLAY_NAMES[prevMonthKey]}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate(`${cityPathPrefix}/${nextMonthKey}`)}
-            className="flex items-center gap-1 px-3 py-2 bg-white text-xs font-semibold text-stone-700 border border-stone-300 rounded-xl hover:bg-stone-50 transition-colors shadow-2xs"
+          </a>
+          <a
+            href={`${cityPathPrefix}/${nextMonthKey}`}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate(`${cityPathPrefix}/${nextMonthKey}`);
+            }}
+            className="flex items-center gap-1 px-3 py-2 bg-white text-xs font-semibold text-stone-700 border border-stone-300 rounded-xl hover:bg-stone-50 transition-colors shadow-2xs no-underline"
           >
             <span>{MONTH_DISPLAY_NAMES[nextMonthKey]}</span>
             <ChevronRight className="w-4 h-4" />
-          </button>
+          </a>
         </div>
       </div>
 
@@ -246,7 +268,7 @@ export default function CalendarMonthPage({
                   const panchang = getPanchangForDate(dateObj, activeCityId);
 
                   const dateStr = `${yearNum}-${(validIndex + 1).toString().padStart(2, '0')}-${dayNum.toString().padStart(2, '0')}`;
-                  const dayFest = FESTIVALS_2027.find((f) => f.date2027 === dateStr);
+                  const dayFest = allFestivals.find((f) => f.date2027 === dateStr);
                   const isEkadashi = panchang.tithi.name === 'Ekadashi';
                   const isPurnima = panchang.tithi.name === 'Purnima';
                   const isAmavasya = panchang.tithi.name === 'Amavasya';
@@ -347,7 +369,7 @@ export default function CalendarMonthPage({
                   const locWeekday = getWeekdayLocalized(standardWeekdays[dayOfWeek], currentLang);
 
                   const dateStr = `${yearNum}-${(validIndex + 1).toString().padStart(2, '0')}-${dayNum.toString().padStart(2, '0')}`;
-                  const dayFest = FESTIVALS_2027.find((f) => f.date2027 === dateStr);
+                  const dayFest = allFestivals.find((f) => f.date2027 === dateStr);
                   const isEkadashi = panchang.tithi.name === 'Ekadashi';
                   const isPurnima = panchang.tithi.name === 'Purnima';
                   const isAmavasya = panchang.tithi.name === 'Amavasya';

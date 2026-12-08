@@ -60,7 +60,7 @@ export default function HolidaysPage({
       name: isBankHolidays
         ? `${getUIText(currentLang, 'bankHolidays', 'Bank Holidays')} 2027`
         : `${getUIText(currentLang, 'holidays', 'Government Holidays')} 2027`,
-      url: isBankHolidays ? '/bank-holidays/2027/' : '/holidays/2027/'
+      url: isBankHolidays ? '/bank-holidays/2027' : '/holidays/2027'
     }
   ];
 

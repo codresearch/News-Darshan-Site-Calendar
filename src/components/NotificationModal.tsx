@@ -30,6 +30,25 @@ export default function NotificationModal({
 
   if (!isOpen) return null;
 
+  const saveAndSyncSettings = (updated: NotificationSettings) => {
+    onSaveSettings(updated);
+    try {
+      fetch('/api/notifications/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          city: 'delhi',
+          language: updated.language,
+          selectedRashi: updated.selectedRashi,
+          scheduledTime: updated.scheduledTime,
+          masterEnabled: updated.masterEnabled
+        })
+      }).catch(() => {});
+    } catch {
+      // Ignore background fetch error
+    }
+  };
+
   const handleRequestPermission = async () => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
       const res = await Notification.requestPermission();
@@ -37,7 +56,7 @@ export default function NotificationModal({
       if (res === 'granted') {
         const updated = { ...localSettings, masterEnabled: true };
         setLocalSettings(updated);
-        onSaveSettings(updated);
+        saveAndSyncSettings(updated);
       }
     }
   };
@@ -46,7 +65,7 @@ export default function NotificationModal({
     const nextVal = !localSettings.masterEnabled;
     const updated = { ...localSettings, masterEnabled: nextVal };
     setLocalSettings(updated);
-    onSaveSettings(updated);
+    saveAndSyncSettings(updated);
 
     if (nextVal && permissionState !== 'granted' && typeof window !== 'undefined' && 'Notification' in window) {
       handleRequestPermission();
@@ -56,7 +75,7 @@ export default function NotificationModal({
   const handleCategoryChange = (key: keyof NotificationSettings, val: any) => {
     const updated = { ...localSettings, [key]: val };
     setLocalSettings(updated);
-    onSaveSettings(updated);
+    saveAndSyncSettings(updated);
   };
 
   const handleSendTestNotification = () => {

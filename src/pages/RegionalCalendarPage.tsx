@@ -96,15 +96,19 @@ export default function RegionalCalendarPage({
   const handleMonthChange = (idx: number) => {
     setSelectedMonthIndex(idx);
     const targetKey = MONTH_NAMES[idx];
-    // Update URL shallowly or via onNavigate
-    window.history.pushState({}, '', `/${normKey}-calendar-${year}/${targetKey}`);
+    onNavigate(`/${normKey}-calendar-${year}/${targetKey}`);
   };
 
-  const breadcrumbs = [
-    { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: `${regInfo.name} ${year}`, url: `/${normKey}-calendar-${year}/` },
-    { name: `${mDisplay} (${currentMonthDetail.regionalMasaNative})`, url: `/${normKey}-calendar-${year}/${currentMonthKey}/` }
-  ];
+  const breadcrumbs = initialMonth
+    ? [
+        { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
+        { name: `${regInfo.name} ${year}`, url: `/${normKey}-calendar-${year}` },
+        { name: `${mDisplay} (${currentMonthDetail.regionalMasaNative})`, url: `/${normKey}-calendar-${year}/${currentMonthKey}` }
+      ]
+    : [
+        { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
+        { name: `${regInfo.name} ${year}`, url: `/${normKey}-calendar-${year}` }
+      ];
 
   return (
     <div className="space-y-8 sm:space-y-10">
@@ -122,7 +126,7 @@ export default function RegionalCalendarPage({
             </div>
 
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-stone-900 font-serif leading-tight">
-              {regInfo.nativeName} {year}
+              {initialMonth ? `${regInfo.nativeName} – ${mDisplay} ${year}` : `${regInfo.nativeName} ${year}`}
             </h1>
 
             <p className="text-stone-600 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
@@ -132,15 +136,18 @@ export default function RegionalCalendarPage({
 
           {/* Quick Month Control Widget */}
           <div className="flex flex-col sm:flex-row items-center gap-3 bg-white/95 p-3 sm:p-4 rounded-2xl border border-stone-200/90 shadow-2xs shrink-0">
-            <button
-              type="button"
-              onClick={() => handleMonthChange(prevMonthIndex)}
-              className="flex items-center gap-1 px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl transition-colors w-full sm:w-auto justify-center"
+            <a
+              href={`/${normKey}-calendar-${year}/${prevMonthKey}`}
+              onClick={(e) => {
+                e.preventDefault();
+                handleMonthChange(prevMonthIndex);
+              }}
+              className="flex items-center gap-1 px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl transition-colors w-full sm:w-auto justify-center no-underline"
               title="Previous Month"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>{MONTH_DISPLAY_NAMES[prevMonthKey]}</span>
-            </button>
+            </a>
 
             <div className="text-center px-2">
               <div className="text-sm font-extrabold text-[#9A3412] font-serif">
@@ -151,15 +158,18 @@ export default function RegionalCalendarPage({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => handleMonthChange(nextMonthIndex)}
-              className="flex items-center gap-1 px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl transition-colors w-full sm:w-auto justify-center"
+            <a
+              href={`/${normKey}-calendar-${year}/${nextMonthKey}`}
+              onClick={(e) => {
+                e.preventDefault();
+                handleMonthChange(nextMonthIndex);
+              }}
+              className="flex items-center gap-1 px-3 py-2 bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold rounded-xl transition-colors w-full sm:w-auto justify-center no-underline"
               title="Next Month"
             >
               <span>{MONTH_DISPLAY_NAMES[nextMonthKey]}</span>
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
         </div>
 
@@ -174,11 +184,14 @@ export default function RegionalCalendarPage({
               const isSelected = idx === selectedMonthIndex;
               const detail = monthDetails[idx];
               return (
-                <button
+                <a
                   key={m}
-                  type="button"
-                  onClick={() => handleMonthChange(idx)}
-                  className={`px-3 py-2 rounded-xl text-xs whitespace-nowrap transition-all flex flex-col items-center shrink-0 border ${
+                  href={`/${normKey}-calendar-${year}/${m}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleMonthChange(idx);
+                  }}
+                  className={`px-3 py-2 rounded-xl text-xs whitespace-nowrap transition-all flex flex-col items-center shrink-0 border no-underline ${
                     isSelected
                       ? 'bg-[#9A3412] text-white border-[#9A3412] font-extrabold shadow-xs scale-102'
                       : 'bg-white text-stone-700 border-stone-200 hover:border-amber-400 hover:bg-amber-50/50'
@@ -188,7 +201,7 @@ export default function RegionalCalendarPage({
                   <span className={`text-[10px] mt-0.5 ${isSelected ? 'text-amber-200' : 'text-stone-500 font-medium'}`}>
                     {detail.regionalMasaNative.split(' ')[0]}
                   </span>
-                </button>
+                </a>
               );
             })}
           </div>
@@ -196,6 +209,68 @@ export default function RegionalCalendarPage({
       </div>
 
       <AdSlot type="top" />
+
+      {/* 12-Month Regional Almanac Overview Grid on Hub Page (!initialMonth) */}
+      {!initialMonth && (
+        <section className="bg-white rounded-3xl border-2 border-[#E6C88A] p-6 sm:p-8 space-y-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200 pb-4">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wider text-[#9A3412]">
+                {regInfo.eraName} · {regInfo.system} Almanac Overview
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-stone-900 font-serif mt-0.5">
+                {regInfo.name} {year} – Complete 12-Month Directory
+              </h2>
+            </div>
+            <span className="text-xs font-mono font-bold bg-[#FAF1EC] text-[#9A3412] px-3 py-1 rounded-full border border-[#E8DCD4] self-start sm:self-auto">
+              12 Monthly Panchangs
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+            {MONTH_NAMES.map((m, idx) => {
+              const detail = monthDetails[idx];
+              const mFests = FESTIVALS_2027.filter((f) => {
+                const parts = f.date2027.split('-');
+                return parseInt(parts[0], 10) === yearNum && parseInt(parts[1], 10) === idx + 1;
+              });
+              return (
+                <a
+                  key={m}
+                  href={`/${normKey}-calendar-${year}/${m}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleMonthChange(idx);
+                  }}
+                  className="p-4 rounded-2xl bg-[#FAF7F2] hover:bg-[#FAF1EC] border border-stone-200 hover:border-[#9A3412] transition-all group flex flex-col justify-between no-underline"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-extrabold text-stone-900 group-hover:text-[#9A3412] font-serif">
+                        {MONTH_DISPLAY_NAMES[m]} {year}
+                      </span>
+                      <span className="text-[11px] font-mono text-stone-500">
+                        #{idx + 1}
+                      </span>
+                    </div>
+                    <div className="text-xs font-bold text-[#9A3412] mt-1">
+                      {detail.regionalMasaNative}
+                    </div>
+                    <div className="text-[11px] text-stone-500">
+                      {detail.regionalMasaEn}
+                    </div>
+                  </div>
+                  <div className="mt-3 pt-2 border-t border-stone-200/80 flex items-center justify-between text-[11px] text-stone-600">
+                    <span>{mFests.length} Major Festivals</span>
+                    <span className="font-bold text-[#9A3412] group-hover:translate-x-0.5 transition-transform">
+                      Open →
+                    </span>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Main Calendar Card with Grid & Table Views */}
       <section className="bg-white rounded-3xl border border-stone-200 shadow-xs overflow-hidden">
@@ -566,10 +641,14 @@ export default function RegionalCalendarPage({
         {monthFestivals.length > 0 ? (
           <div className="divide-y divide-stone-100">
             {monthFestivals.map((fest) => (
-              <div
+              <a
                 key={fest.id}
-                onClick={() => onNavigate(`/festivals/${fest.slug}`)}
-                className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-stone-50/70 transition-colors cursor-pointer group"
+                href={`/festivals/${fest.slug}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/festivals/${fest.slug}`);
+                }}
+                className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-stone-50/70 transition-colors cursor-pointer group no-underline"
               >
                 <div>
                   <div className="flex items-center gap-2">
@@ -601,7 +680,7 @@ export default function RegionalCalendarPage({
                     {isMarathi ? 'माहिती वाचा →' : 'Details →'}
                   </span>
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         ) : (
@@ -638,11 +717,14 @@ export default function RegionalCalendarPage({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {regInfo.monthNames.map((name, idx) => (
-            <button
+            <a
               key={name}
-              type="button"
-              onClick={() => handleMonthChange(idx)}
-              className={`p-3 rounded-2xl border text-center transition-all ${
+              href={`/${normKey}-calendar-${year}/${MONTH_NAMES[idx]}`}
+              onClick={(e) => {
+                e.preventDefault();
+                handleMonthChange(idx);
+              }}
+              className={`p-3 rounded-2xl border text-center transition-all no-underline ${
                 idx === selectedMonthIndex
                   ? 'bg-[#FAF1EC] border-[#9A3412] ring-2 ring-[#9A3412]/20'
                   : 'bg-stone-50 border-stone-200 hover:border-amber-400 hover:bg-stone-100'
@@ -653,7 +735,7 @@ export default function RegionalCalendarPage({
               </div>
               <div className="text-sm font-bold text-stone-900 mt-0.5">{name}</div>
               <div className="text-[10px] text-stone-500 mt-0.5">{MONTH_DISPLAY_NAMES[MONTH_NAMES[idx]]}</div>
-            </button>
+            </a>
           ))}
         </div>
       </section>
@@ -677,18 +759,21 @@ export default function RegionalCalendarPage({
 
         <div className="flex flex-wrap gap-2 text-xs">
           {Object.entries(REGIONAL_CALENDARS_INFO).map(([k, r]) => (
-            <button
+            <a
               key={k}
-              type="button"
-              onClick={() => onNavigate(`/${k}-calendar-${year}`)}
-              className={`px-3.5 py-2 rounded-xl border transition-colors ${
+              href={`/${k}-calendar-${year}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/${k}-calendar-${year}`);
+              }}
+              className={`px-3.5 py-2 rounded-xl border transition-colors no-underline ${
                 k === normKey
                   ? 'bg-[#9A3412] text-white border-[#9A3412] font-bold shadow-2xs'
                   : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100 font-medium'
               }`}
             >
               {r.name} ({r.nativeName.split(' ')[0]})
-            </button>
+            </a>
           ))}
         </div>
       </section>

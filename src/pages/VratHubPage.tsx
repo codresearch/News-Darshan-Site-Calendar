@@ -21,7 +21,23 @@ export default function VratHubPage({ type = 'hub', initialObservanceId, current
     type === 'hub' ? 'deities' : (type === 'pradosham' || type === 'sankashti' || type === 'deities' ? 'deities' : (type as any))
   );
 
-  const localizedPageTitle = type === 'ekadashi'
+  const deityH1Map: Record<string, string> = {
+    'sankashti-chaturthi': 'Sankashti Chaturthi 2027 Dates & Moonrise Timings',
+    'vinayaka-chaturthi': 'Vinayaka Chaturthi 2027 Dates & Madhyahna Puja Timings',
+    'pradosham-dates': 'Pradosham 2027 Dates & Evening Shiva Puja Muhurat',
+    'dwadashi-mahadwadashi': 'Dwadashi & Mahadwadashi 2027 Fasting Dates',
+    'masik-shivaratri-sawan-somwar': 'Masik Shivaratri & Sawan Somwar 2027 Dates & Nishita Puja',
+    'satyanarayan-dvatrinshi-purnima': 'Satyanarayan Vrat & Purnima 2027 Puja Dates',
+    'skanda-sashti-karthigai': 'Skanda Sashti & Karthigai 2027 Vrat Dates (Lord Murugan)',
+    'kalashtami-days': 'Kalashtami 2027 Dates & Lord Bhairava Puja Timings',
+    'durgashtami-days': 'Masik Durgashtami 2027 Dates & Goddess Durga Puja'
+  };
+
+  const specificDeityH1 = initialObservanceId ? deityH1Map[initialObservanceId] : undefined;
+
+  const localizedPageTitle = specificDeityH1
+    ? specificDeityH1
+    : type === 'ekadashi'
     ? `${getUIText(currentLang, 'nextEkadashi', 'Ekadashi')} 2027`
     : type === 'purnima'
     ? `${getUIText(currentLang, 'nextPurnima', 'Purnima')} 2027`
@@ -33,10 +49,19 @@ export default function VratHubPage({ type = 'hub', initialObservanceId, current
     ? 'Sankashti Chaturthi 2027 (Lord Vinayaka)'
     : getUIText(currentLang, 'vrat', 'Vrat & Upvas (Sacred Deity Observances)');
 
-  const breadcrumbs = [
-    { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: localizedPageTitle, url: `/${type === 'hub' ? 'vrat' : type}/2027/` }
-  ];
+  const breadcrumbs = specificDeityH1
+    ? [
+        { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
+        { name: getUIText(currentLang, 'vrat', 'Vrat & Upvas'), url: '/vrat' },
+        { name: specificDeityH1, url: `/vrat/${initialObservanceId}` }
+      ]
+    : [
+        { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
+        {
+          name: localizedPageTitle,
+          url: type === 'hub' || type === 'deities' ? '/vrat' : `/${type}/2027`
+        }
+      ];
 
   return (
     <div className="space-y-8">
@@ -48,7 +73,9 @@ export default function VratHubPage({ type = 'hub', initialObservanceId, current
           {currentLang === 'mr' ? 'उपवास दिनदर्शिका · वैदिक व्रत २०२७' : currentLang === 'hi' ? 'व्रत पंचांग · वैदिक उपवास २०२७' : 'Fasting Calendars · Vedic Upvas 2027'}
         </div>
         <h1 className="text-2xl sm:text-4xl font-bold text-stone-900 font-serif">
-          {type === 'ekadashi'
+          {specificDeityH1
+            ? specificDeityH1
+            : type === 'ekadashi'
             ? (currentLang === 'mr' ? 'सर्व २४ एकादशी २०२७ व पारण वेळ' : currentLang === 'hi' ? 'एकादशी २०२७ तिथियां एवं पारण समय' : 'Ekadashi 2027 Dates & Parana Timings')
             : type === 'purnima'
             ? (currentLang === 'mr' ? 'पौर्णिमा २०२७ तारखा व चंद्रोदय वेळ' : currentLang === 'hi' ? 'पूर्णिमा २०२७ तिथियां एवं चन्द्रोदय समय' : 'Purnima 2027 Dates & Moonrise Timings')
@@ -168,7 +195,16 @@ export default function VratHubPage({ type = 'hub', initialObservanceId, current
                         {localizedPaksha} · {ek.hinduMonth}
                       </span>
                       <h3 className="text-base font-bold text-stone-900 mt-0.5 font-serif">
-                        {ek.name}
+                        <a
+                          href={`/vrat/${ek.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate(`/vrat/${ek.slug}`);
+                          }}
+                          className="hover:text-[#9A3412] transition-colors no-underline"
+                        >
+                          {ek.name}
+                        </a>
                       </h3>
                     </div>
                     <div className="text-left sm:text-right">
@@ -185,8 +221,18 @@ export default function VratHubPage({ type = 'hub', initialObservanceId, current
                     {ek.significance}
                   </p>
 
-                  <div className="mt-2 text-xs text-stone-500 italic bg-stone-50 p-2.5 rounded-lg border border-stone-100">
-                    {currentLang === 'mr' ? 'कथा' : 'Katha'}: {ek.storySummary}
+                  <div className="mt-2 flex items-center justify-between gap-2 text-xs text-stone-500 italic bg-stone-50 p-2.5 rounded-lg border border-stone-100">
+                    <span>{currentLang === 'mr' ? 'कथा' : 'Katha'}: {ek.storySummary}</span>
+                    <a
+                      href={`/vrat/${ek.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/vrat/${ek.slug}`);
+                      }}
+                      className="not-italic font-bold text-[#9A3412] hover:underline shrink-0"
+                    >
+                      Vrat Guide →
+                    </a>
                   </div>
                 </div>
               );

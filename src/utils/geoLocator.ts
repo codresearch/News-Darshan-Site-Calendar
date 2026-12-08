@@ -62,10 +62,10 @@ const TIMEZONE_MAP: Record<string, string> = {
  * 3. Browser Timezone mapping fallback
  */
 export async function detectUserCity(): Promise<{ city: CityInfo; source: 'stored' | 'gps' | 'timezone' | 'default' }> {
-  // 1. Check local storage first
+  // 1. Check local storage first (support both keys)
   if (typeof window !== 'undefined') {
     try {
-      const storedCityId = localStorage.getItem('nd_user_city');
+      const storedCityId = localStorage.getItem('nd_city_id') || localStorage.getItem('nd_user_city');
       if (storedCityId) {
         const found = CITIES.find((c) => c.id === storedCityId);
         if (found) return { city: found, source: 'stored' };
@@ -75,27 +75,7 @@ export async function detectUserCity(): Promise<{ city: CityInfo; source: 'store
     }
   }
 
-  // 2. Try browser Geolocation if available
-  if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-    try {
-      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          timeout: 4000,
-          maximumAge: 1000 * 60 * 60 * 24 // 24 hours cache
-        });
-      });
-
-      const closest = findClosestCity(position.coords.latitude, position.coords.longitude);
-      if (closest && typeof window !== 'undefined') {
-        localStorage.setItem('nd_user_city', closest.id);
-      }
-      return { city: closest, source: 'gps' };
-    } catch {
-      // User denied GPS or timed out, proceed to timezone heuristic
-    }
-  }
-
-  // 3. Fallback to browser timezone
+  // 2. Instant timezone detection (0ms execution, zero network delay)
   if (typeof Intl !== 'undefined') {
     try {
       const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -104,6 +84,7 @@ export async function detectUserCity(): Promise<{ city: CityInfo; source: 'store
         const found = CITIES.find((c) => c.id === mappedCityId);
         if (found) {
           if (typeof window !== 'undefined') {
+            localStorage.setItem('nd_city_id', found.id);
             localStorage.setItem('nd_user_city', found.id);
           }
           return { city: found, source: 'timezone' };
@@ -114,5 +95,6 @@ export async function detectUserCity(): Promise<{ city: CityInfo; source: 'store
     }
   }
 
+  // 3. Fallback to default canonical city immediately
   return { city: CITIES[0], source: 'default' };
 }

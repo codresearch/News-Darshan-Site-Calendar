@@ -263,10 +263,16 @@ export interface SEOMetadata {
   canonicalUrl: string;
   ogTitle?: string;
   ogDescription?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
   robots?: string;
   breadcrumbs: { name: string; url: string }[];
   schemaType?: string;
+  publishedDate?: string;
+  modifiedDate?: string;
+  eventDate?: string;
   faq?: FAQItem[];
+  isNotFound?: boolean;
 }
 
 export interface CustomSEORule {

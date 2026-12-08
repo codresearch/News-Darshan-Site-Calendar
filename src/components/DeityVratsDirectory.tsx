@@ -143,7 +143,19 @@ export default function DeityVratsDirectory({
                     </span>
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-stone-900 font-serif mt-1">
-                    {item.name}
+                    <a
+                      href={`/vrat/${item.id}`}
+                      onClick={(e) => {
+                        if (onNavigate) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onNavigate(`/vrat/${item.id}`);
+                        }
+                      }}
+                      className="hover:text-[#9A3412] transition-colors no-underline"
+                    >
+                      {item.name}
+                    </a>
                   </h3>
                   <p className="text-xs text-stone-600 line-clamp-1 mt-0.5">
                     {item.significance}

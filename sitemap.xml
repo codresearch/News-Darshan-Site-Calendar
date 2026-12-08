@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://www.newsdarshan.in/sitemap-calendar.xml</loc>
+    <lastmod>2026-12-08</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.newsdarshan.in/sitemap-cities.xml</loc>
+    <lastmod>2026-12-08</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.newsdarshan.in/sitemap-festivals.xml</loc>
+    <lastmod>2026-12-08</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.newsdarshan.in/sitemap-panchang.xml</loc>
+    <lastmod>2026-12-08</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.newsdarshan.in/sitemap-regional.xml</loc>
+    <lastmod>2026-12-08</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.newsdarshan.in/sitemap-muhurat.xml</loc>
+    <lastmod>2026-12-08</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.newsdarshan.in/sitemap-rashifal.xml</loc>
+    <lastmod>2026-12-08</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.newsdarshan.in/sitemap-pages.xml</loc>
+    <lastmod>2026-12-08</lastmod>
+  </sitemap>
+</sitemapindex>

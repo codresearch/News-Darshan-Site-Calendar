@@ -19,21 +19,25 @@ export default function Breadcrumbs({ items, onNavigate }: BreadcrumbsProps) {
       <ol className="flex flex-wrap items-center gap-1.5 list-none p-0 m-0">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
+          const cleanUrl = item.url === '/' ? '/' : item.url.replace(/\/+$/, '');
           return (
-            <li key={item.url + index} className="flex items-center gap-1.5">
+            <li key={cleanUrl + index} className="flex items-center gap-1.5">
               {index > 0 && <ChevronRight className="w-3 h-3 text-stone-400 shrink-0" aria-hidden="true" />}
               {isLast ? (
                 <span className="text-stone-800 font-medium truncate max-w-[200px] sm:max-w-none" aria-current="page">
                   {item.name}
                 </span>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => onNavigate(item.url)}
+                <a
+                  href={cleanUrl}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(cleanUrl);
+                  }}
                   className="hover:text-[#9A3412] hover:underline transition-colors focus:outline-none"
                 >
                   {item.name}
-                </button>
+                </a>
               )}
             </li>
           );

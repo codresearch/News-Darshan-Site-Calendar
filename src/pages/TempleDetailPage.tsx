@@ -75,8 +75,8 @@ export default function TempleDetailPage({
 
   const breadcrumbs = [
     { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: getUIText(currentLang, 'temples', 'Famous Temples & Darshan'), url: '/temples/' },
-    { name: isIndic && temple.nameHi ? temple.nameHi : temple.name, url: `/temples/${temple.id}/` }
+    { name: getUIText(currentLang, 'temples', 'Famous Temples & Darshan'), url: '/temples' },
+    { name: isIndic && temple.nameHi ? temple.nameHi : temple.name, url: `/temples/${temple.id}` }
   ];
 
   // Common FAQ items for Google rich snippets accordion
@@ -387,21 +387,29 @@ export default function TempleDetailPage({
             <h2 className="text-xl sm:text-2xl font-bold text-stone-900 font-serif">
               {isMarathi ? 'संबंधित प्रसिद्ध मंदिरे' : isHindi ? 'संबंधित प्रमुख मंदिर' : 'Explore Other Revered Temples'}
             </h2>
-            <button
-              onClick={() => onNavigate('/temples')}
+            <a
+              href="/temples"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/temples');
+              }}
               className="text-xs sm:text-sm font-bold text-[#9A3412] hover:underline inline-flex items-center gap-1"
             >
               <span>{isMarathi ? 'सर्व मंदिरे' : isHindi ? 'सभी मंदिर देखें' : 'View All'}</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {relatedTemples.map((rel) => (
-              <div
+              <a
                 key={rel.id}
-                onClick={() => onNavigate(`/temples/${rel.id}`)}
-                className="p-5 rounded-2xl bg-white border border-stone-200 hover:border-[#9A3412] transition-all cursor-pointer group shadow-2xs flex flex-col justify-between"
+                href={`/temples/${rel.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/temples/${rel.id}`);
+                }}
+                className="p-5 rounded-2xl bg-white border border-stone-200 hover:border-[#9A3412] transition-all cursor-pointer group shadow-2xs flex flex-col justify-between no-underline"
               >
                 <div>
                   <span className="text-[10px] font-bold text-[#9A3412] uppercase tracking-wider bg-[#FAF1EC] px-2 py-0.5 rounded">
@@ -420,7 +428,7 @@ export default function TempleDetailPage({
                   <span>{rel.morningOpen} – {rel.morningClose}</span>
                   <ChevronRight className="w-4 h-4" />
                 </div>
-              </div>
+              </a>
             ))}
           </div>
         </section>

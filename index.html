@@ -46,17 +46,56 @@
           } catch (err) {}
         }
       })();
+
+      /* Intercept and suppress benign Google AdSense SPA duplicate push TagError */
+      (function () {
+        function isAdSenseTagError(msg, err) {
+          var text = (msg || '') + ' ' + (err && err.message ? err.message : '') + ' ' + (err && err.name ? err.name : '');
+          text = text.toLowerCase();
+          return text.indexOf('adsbygoogle') !== -1 || text.indexOf("all 'ins' elements in the dom") !== -1 || (err && err.name === 'TagError');
+        }
+
+        window.addEventListener('error', function (e) {
+          if (isAdSenseTagError(e.message, e.error)) {
+            e.preventDefault && e.preventDefault();
+            e.stopImmediatePropagation && e.stopImmediatePropagation();
+            return true;
+          }
+        }, true);
+
+        var prevOnError = window.onerror;
+        window.onerror = function (msg, url, line, col, err) {
+          if (isAdSenseTagError(msg, err)) {
+            return true;
+          }
+          if (typeof prevOnError === 'function') {
+            return prevOnError.apply(this, arguments);
+          }
+          return false;
+        };
+      })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NewsDarshan – Hindu Calendar 2027 & Panchang</title>
-    <meta name="description" content="Comprehensive Hindu Calendar 2027, Daily Panchang, Choghadiya, Regional Calendars (Marathi, Gujarati, Telugu, Tamil, Bengali, Hindi), Festivals, Vrat, Muhurat & Rashifal." />
-    <meta property="og:title" content="NewsDarshan – Hindu Calendar 2027 & Panchang" />
-    <meta property="og:description" content="Comprehensive Hindu Calendar 2027, Daily Panchang, Choghadiya, Regional Calendars, Festivals, Vrat, Muhurat & Rashifal." />
+    <title>Hindu Calendar 2027 & Daily Panchang | NewsDarshan</title>
+    <meta name="description" content="Explore Hindu Calendar 2027 with Daily Panchang, Tithi, Nakshatra, Choghadiya, Regional Calendars, Festivals, Vrat dates, Shubh Muhurat, and Rashifal." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.newsdarshan.in/" />
     <meta property="og:type" content="website" />
+    <meta property="og:title" content="Hindu Calendar 2027 & Daily Panchang | NewsDarshan" />
+    <meta property="og:description" content="Explore Hindu Calendar 2027 with Daily Panchang, Tithi, Nakshatra, Choghadiya, Regional Calendars, Festivals, Vrat dates, Shubh Muhurat, and Rashifal." />
     <meta property="og:url" content="https://www.newsdarshan.in/" />
+    <meta property="og:site_name" content="NewsDarshan" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:image" content="https://www.newsdarshan.in/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="NewsDarshan Hindu Calendar 2027 and Vedic Panchang" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="NewsDarshan – Hindu Calendar 2027 & Panchang" />
-    <meta name="twitter:description" content="Comprehensive Hindu Calendar 2027, Daily Panchang, Choghadiya, Regional Calendars, Festivals, Vrat, Muhurat & Rashifal." />
+    <meta name="twitter:site" content="@newsdarshan" />
+    <meta name="twitter:title" content="Hindu Calendar 2027 & Daily Panchang | NewsDarshan" />
+    <meta name="twitter:description" content="Explore Hindu Calendar 2027 with Daily Panchang, Tithi, Nakshatra, Choghadiya, Regional Calendars, Festivals, Vrat dates, Shubh Muhurat, and Rashifal." />
+    <meta name="twitter:image" content="https://www.newsdarshan.in/og-image.jpg" />
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-G061QQTE9T"></script>
     <script>

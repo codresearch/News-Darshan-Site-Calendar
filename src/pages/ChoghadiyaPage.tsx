@@ -36,10 +36,18 @@ export default function ChoghadiyaPage({
   const panchang = getPanchangForDate(targetDate, currentCity.id);
   const cityNameDisplay = getCityLocalizedName(currentCity, currentLang);
 
-  const breadcrumbs = [
-    { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: getUIText(currentLang, 'choghadiya', 'Choghadiya'), url: '/choghadiya/' }
-  ];
+  const isCityRoute = typeof window !== 'undefined' && /^\/choghadiya\/[a-z0-9-]+$/i.test(window.location.pathname);
+
+  const breadcrumbs = isCityRoute
+    ? [
+        { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
+        { name: getUIText(currentLang, 'choghadiya', 'Choghadiya'), url: '/choghadiya' },
+        { name: `${cityNameDisplay} Choghadiya`, url: `/choghadiya/${currentCity.id}` }
+      ]
+    : [
+        { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
+        { name: getUIText(currentLang, 'choghadiya', 'Choghadiya'), url: '/choghadiya' }
+      ];
 
   // Choghadiya types array for the reference banner
   const choghadiyaKeys = ['Amrit', 'Shubh', 'Labh', 'Chal', 'Rog', 'Kaal', 'Udveg'];
@@ -55,7 +63,9 @@ export default function ChoghadiyaPage({
             {getUIText(currentLang, 'choghadiyaTagline', 'Planetary Auspicious Hours · Chau-Ghati System')}
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold text-stone-900 font-serif">
-            {getUIText(currentLang, 'choghadiyaTitle', 'Day & Night Choghadiya (चौघड़िया मुहूर्त)')}
+            {isCityRoute
+              ? `${cityNameDisplay} ${getUIText(currentLang, 'choghadiyaTitle', 'Day & Night Choghadiya (चौघड़िया मुहूर्त)')}`
+              : getUIText(currentLang, 'choghadiyaTitle', 'Day & Night Choghadiya (चौघड़िया मुहूर्त)')}
           </h1>
           <p className="text-xs sm:text-sm text-stone-600 mt-2 max-w-2xl leading-relaxed">
             {currentLang === 'mr'

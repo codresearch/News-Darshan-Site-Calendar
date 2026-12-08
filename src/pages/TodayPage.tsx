@@ -38,6 +38,7 @@ interface TodayPageProps {
   onOpenCityModal: () => void;
   regionalVariant?: string;
   initialDate?: Date;
+  isPanchangHub?: boolean;
 }
 
 export default function TodayPage({
@@ -46,7 +47,8 @@ export default function TodayPage({
   onNavigate,
   onOpenCityModal,
   regionalVariant,
-  initialDate
+  initialDate,
+  isPanchangHub = false
 }: TodayPageProps) {
   const [dateOffset, setDateOffset] = useState(0); // 0 = today/initial, 1 = next day, -1 = prev day
   const [savedRashi, setSavedRashi] = useState('mesha');
@@ -82,7 +84,14 @@ export default function TodayPage({
 
   const breadcrumbs = [
     { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: isCustomDate ? `Panchang (${dateHeading})` : `${dateHeading} ${getUIText(currentLang, 'panchang', 'Panchang')}`, url: '/today/' }
+    {
+      name: isPanchangHub
+        ? 'Daily Vedic Panchang 2027'
+        : isCustomDate
+        ? `Panchang (${dateHeading})`
+        : `${dateHeading} ${getUIText(currentLang, 'panchang', 'Panchang')}`,
+      url: isPanchangHub ? '/panchang' : '/today'
+    }
   ];
 
   const cityNameDisplay = getCityLocalizedName(currentCity, currentLang);
@@ -136,7 +145,13 @@ export default function TodayPage({
             <span>{getUIText(currentLang, 'authorityBadge', 'Surya Siddhanta Ephemeris · High Precision')}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-extrabold text-stone-900 font-serif">
-            {dateHeading} {getUIText(currentLang, 'panchang', 'Panchang')} & {getUIText(currentLang, 'hinduCalendar', 'Hindu Calendar')}
+            {isPanchangHub
+              ? (currentLang === 'mr'
+                  ? 'दैनिक वैदिक पंचांग २०२७ – तिथी, नक्षत्र व शुभ मुहूर्त'
+                  : currentLang === 'hi'
+                  ? 'दैनिक वैदिक पंचांग २०२७ – तिथि, नक्षत्र एवं शुभ मुहूर्त'
+                  : 'Daily Vedic Panchang 2027 – Tithi, Nakshatra & Muhurat')
+              : `${dateHeading} ${getUIText(currentLang, 'panchang', 'Panchang')} & ${getUIText(currentLang, 'hinduCalendar', 'Hindu Calendar')}`}
           </h1>
           <p className="text-sm sm:text-base text-stone-600 mt-1">
             {currentLang === 'mr'

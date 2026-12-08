@@ -20,10 +20,8 @@ export interface MilestoneItem {
 
 export function getAnchorDate(): Date {
   const now = new Date();
-  // Project to 2027 so 2027 festival calendar countdowns are accurate and active
-  const currentMonth = now.getMonth();
-  const currentDate = now.getDate();
-  return new Date(2027, currentMonth, currentDate, 0, 0, 0);
+  // Use real current date at midnight for accurate real-time countdown
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
 }
 
 export function calculateDaysRemaining(targetDateStr: string, anchorDate = getAnchorDate()): number {
@@ -35,12 +33,7 @@ export function calculateDaysRemaining(targetDateStr: string, anchorDate = getAn
 
   const target = new Date(targetYear, targetMonth, targetDay, 0, 0, 0);
   const diffTime = target.getTime() - anchorDate.getTime();
-  let days = Math.round(diffTime / (1000 * 60 * 60 * 24));
-
-  // If the festival passed earlier in the 2027 calendar year, wrap around into the next annual cycle
-  if (days < 0) {
-    days = days + 365;
-  }
+  const days = Math.round(diffTime / (1000 * 60 * 60 * 24));
   return days;
 }
 
@@ -82,7 +75,7 @@ export function getUpcomingMilestones() {
       badgeLabel: badge.label,
       badgeTone: badge.tone,
       category: f.category || 'Major',
-      description: f.summary || f.description || f.significance || 'Sacred Hindu festival celebration with puja timings and muhurat.',
+      description: f.summary || f.significance || 'Sacred Hindu festival celebration with puja timings and muhurat.',
       url: `/festivals/${f.slug}`
     });
   }
@@ -145,7 +138,7 @@ export function getUpcomingMilestones() {
       badgeLabel: badge.label,
       badgeTone: badge.tone,
       category: 'Amavasya Tithi',
-      description: a.description || 'Sacred new moon tithi for Pitru Tarpan and spiritual meditation.',
+      description: 'Sacred new moon tithi for Pitru Tarpan and spiritual meditation.',
       url: '/amavasya/2027'
     });
   }
@@ -153,20 +146,25 @@ export function getUpcomingMilestones() {
   // Sort chronologically by days remaining
   items.sort((a, b) => a.daysRemaining - b.daysRemaining);
 
-  // Identify next specific milestones (smallest daysRemaining)
-  const nextFestival = items.find((i) => i.type === 'festival') || items[0];
-  const nextPurnima = items.find((i) => i.type === 'purnima');
-  const nextEkadashi = items.find((i) => i.type === 'ekadashi');
-  const nextAmavasya = items.find((i) => i.type === 'amavasya');
+  // Filter to upcoming only (today or future)
+  const upcomingItems = items.filter((i) => i.daysRemaining >= 0);
+  // If all are past or list is empty, fallback to sorted items
+  const activePool = upcomingItems.length > 0 ? upcomingItems : items;
 
-  // Buckets
-  const in7Days = items.filter((i) => i.daysRemaining <= 7);
-  const in30Days = items.filter((i) => i.daysRemaining <= 30);
-  const majorFestivals = items.filter((i) => (i.type === 'festival' && (i.category === 'Major' || i.daysRemaining <= 60)) || i.daysRemaining <= 30);
-  const purnimaEkadashi = items.filter((i) => i.type === 'purnima' || i.type === 'ekadashi');
+  // Identify next specific milestones (smallest positive daysRemaining)
+  const nextFestival = activePool.find((i) => i.type === 'festival') || activePool[0];
+  const nextPurnima = activePool.find((i) => i.type === 'purnima');
+  const nextEkadashi = activePool.find((i) => i.type === 'ekadashi');
+  const nextAmavasya = activePool.find((i) => i.type === 'amavasya');
+
+  // Buckets with real positive daysRemaining
+  const in7Days = activePool.filter((i) => i.daysRemaining >= 0 && i.daysRemaining <= 7);
+  const in30Days = activePool.filter((i) => i.daysRemaining >= 0 && i.daysRemaining <= 30);
+  const majorFestivals = activePool.filter((i) => i.daysRemaining >= 0 && ((i.type === 'festival' && (i.category === 'Major' || i.daysRemaining <= 60)) || i.daysRemaining <= 30));
+  const purnimaEkadashi = activePool.filter((i) => i.daysRemaining >= 0 && (i.type === 'purnima' || i.type === 'ekadashi'));
 
   return {
-    allUpcoming: items,
+    allUpcoming: activePool,
     nextFestival,
     nextPurnima,
     nextEkadashi,

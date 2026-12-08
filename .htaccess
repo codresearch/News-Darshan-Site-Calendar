@@ -1,0 +1,137 @@
+# ==============================================================
+# NewsDarshan - Production Apache .htaccess Configuration
+# Optimized for Hostinger Shared Hosting (Litespeed / Apache 2.4+)
+# Zero Redirect Chains · Single-Hop 301 Canonical Enforcement
+# ==============================================================
+
+# 0. Ensure index.php takes precedence over index.html
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # ----------------------------------------------------------
+    # 1. SINGLE-HOP CANONICAL REDIRECTS (Index + Trailing Slash + HTTPS + www)
+    # ----------------------------------------------------------
+    # 1a. Redirect /index.php or /index.html directly to canonical https://www.newsdarshan.in/
+    RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /index\.(?:html?|php)(?:\?[^\ ]*)?\ HTTP/ [NC]
+    RewriteRule ^index\.(?:html?|php)$ https://www.newsdarshan.in/ [R=301,L]
+
+    # 1b. Legacy & consolidated URL 301 redirects (single-hop directly to final canonical HTTPS www URL)
+    RewriteRule ^festivals/(?:2027/)?(?:diwali-lakshmi-puja-2027|dhanteras-2027|bhai-dooj-2027|diwali)/?$ https://www.newsdarshan.in/festivals/diwali-deepavali-2027 [R=301,L]
+    RewriteRule ^festivals/(?:2027/)?vijayadashami-dussehra-2027/?$ https://www.newsdarshan.in/festivals/dussehra-vijayadashami-2027 [R=301,L]
+    RewriteRule ^diwali-2027/?$ https://www.newsdarshan.in/festivals/diwali-deepavali-2027 [R=301,L]
+    RewriteRule ^festivals/2027/([a-z0-9-]+)/?$ https://www.newsdarshan.in/festivals/$1 [R=301,L]
+    RewriteRule ^vivah-muhurat-2027/?$ https://www.newsdarshan.in/marriage-muhurat-2027 [R=301,L]
+    RewriteRule ^mundan-muhurat-2027/?$ https://www.newsdarshan.in/namkaran-muhurat-2027 [R=301,L]
+    RewriteRule ^city-directory/?$ https://www.newsdarshan.in/cities [R=301,L]
+    RewriteRule ^(?:today-panchang|panchang-today|old-panchang)/?$ https://www.newsdarshan.in/today [R=301,L]
+    RewriteRule ^(?:hindu-calendar|calendar|calendar-2027|2027)/?$ https://www.newsdarshan.in/hindu-calendar-2027 [R=301,L]
+    RewriteRule ^hindu-calendar-2027/(delhi|mumbai)/?$ https://www.newsdarshan.in/panchang/$1 [R=301,L]
+    RewriteRule ^(?:holidays|bank-holidays)/?$ https://www.newsdarshan.in/holidays/2027 [R=301,L]
+    RewriteRule ^festivals/?$ https://www.newsdarshan.in/festivals/2027 [R=301,L]
+    RewriteRule ^ekadashi/?$ https://www.newsdarshan.in/ekadashi/2027 [R=301,L]
+    RewriteRule ^purnima/?$ https://www.newsdarshan.in/purnima/2027 [R=301,L]
+    RewriteRule ^amavasya/?$ https://www.newsdarshan.in/amavasya/2027 [R=301,L]
+    RewriteRule ^(?:vrat/)?pradosh-vrat/?$ https://www.newsdarshan.in/vrat/pradosham-dates [R=301,L]
+    RewriteRule ^(?:vrat/)?masik-shivaratri/?$ https://www.newsdarshan.in/vrat/masik-shivaratri-sawan-somwar [R=301,L]
+    RewriteRule ^(?:vrat/)?skanda-shashthi/?$ https://www.newsdarshan.in/vrat/skanda-sashti-karthigai [R=301,L]
+    RewriteRule ^(?:vrat/)?kalashtami/?$ https://www.newsdarshan.in/vrat/kalashtami-days [R=301,L]
+    RewriteRule ^(?:vrat/)?masik-durgashtami/?$ https://www.newsdarshan.in/vrat/durgashtami-days [R=301,L]
+    RewriteRule ^(?:horoscope|rashifal/daily)/?$ https://www.newsdarshan.in/rashifal [R=301,L]
+    RewriteRule ^rashifal/(mesha|vrishabha|mithuna|karka|simha|kanya|tula|vrishchika|dhanu|makara|kumbha|meena)/?$ https://www.newsdarshan.in/rashifal/$1-rashi [R=301,L]
+    RewriteRule ^daily-choghadiya/?$ https://www.newsdarshan.in/choghadiya [R=301,L]
+    RewriteRule ^(?:kundali-matching|kundali-milan|guna-milan|tools/kundli-milan)/?$ https://www.newsdarshan.in/kundli-milan [R=301,L]
+    RewriteRule ^(?:shani-sadesati|shani-sade-sati|tools/sade-sati|tools/shani-sade-sati)/?$ https://www.newsdarshan.in/sade-sati [R=301,L]
+    RewriteRule ^(?:kuja-dosha|tools/manglik-dosha|tools/kuja-dosha)/?$ https://www.newsdarshan.in/manglik-dosha [R=301,L]
+    RewriteRule ^(?:tithi-converter|hindu-date-converter|tools/date-converter|tools/tithi-converter|tools/hindu-date-converter)/?$ https://www.newsdarshan.in/date-converter [R=301,L]
+    RewriteRule ^(?:vedic-age|tools/vedic-age-calculator|tools/vedic-age)/?$ https://www.newsdarshan.in/vedic-age-calculator [R=301,L]
+    RewriteRule ^chandra-darshan/?$ https://www.newsdarshan.in/moon-phase [R=301,L]
+    RewriteRule ^solar-arc/?$ https://www.newsdarshan.in/sun-visualization [R=301,L]
+    RewriteRule ^(?:vrat-calendar|vrat/2027)/?$ https://www.newsdarshan.in/vrat [R=301,L]
+
+    # 1c. Strip trailing slashes on non-root, non-directory paths (combined with HTTPS + www in ONE hop)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} ^/(.+)/$
+    RewriteRule ^(.+)/$ https://www.newsdarshan.in/$1 [R=301,L]
+
+    # 1d. Enforce HTTPS + www.newsdarshan.in in ONE single 301 hop
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?newsdarshan\.in$ [NC]
+    RewriteCond %{HTTPS} !=on [OR]
+    RewriteCond %{HTTP:X-Forwarded-Proto} =http [NC,OR]
+    RewriteCond %{HTTP_HOST} !^www\.newsdarshan\.in$ [NC]
+    RewriteRule ^(.*)$ https://www.newsdarshan.in/$1 [R=301,L]
+
+    # ----------------------------------------------------------
+    # 2. BLOCK DIRECT ACCESS TO INTERNAL BACKEND DIRECTORIES
+    # ----------------------------------------------------------
+    RewriteRule ^(config|database|includes|scripts)(/.*)?$ - [F,L]
+
+    # ----------------------------------------------------------
+    # 3. REST API ROUTING (/api/...)
+    # ----------------------------------------------------------
+    RewriteCond %{REQUEST_URI} ^/api/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^api/(.*)$ api/index.php [QSA,L]
+
+    # ----------------------------------------------------------
+    # 4. EXISTING STATIC ASSETS & FILES
+    # ----------------------------------------------------------
+    # Allow existing files, images, CSS, JavaScript, fonts, sitemaps
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # ----------------------------------------------------------
+    # 5. SINGLE PAGE APP & SSR PRERENDER ROUTING
+    # ----------------------------------------------------------
+    # Route all clean URLs to index.php for SEO pre-rendering & React hydration
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# --------------------------------------------------------------
+# 6. SECURITY & ACCESS CONTROL
+# --------------------------------------------------------------
+<FilesMatch "^\.(env|git|htaccess|htpasswd)|(\.(sql|lock|ts|tsx|md|bak|dist))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Prevent directory browsing
+Options -Indexes
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# --------------------------------------------------------------
+# 7. PERFORMANCE & CACHING
+# --------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType application/x-javascript "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType application/font-woff2 "access plus 1 year"
+</IfModule>

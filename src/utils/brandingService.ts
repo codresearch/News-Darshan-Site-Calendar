@@ -51,6 +51,15 @@ export function saveSiteBranding(config: Partial<SiteBrandingConfig>): SiteBrand
   // Dispatch custom window event so Header & other components re-render immediately
   window.dispatchEvent(new CustomEvent('nd_branding_updated', { detail: updated }));
 
+  // Also post to backend
+  try {
+    fetch('/api/admin/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ branding: updated })
+    }).catch(() => {});
+  } catch {}
+
   return updated;
 }
 

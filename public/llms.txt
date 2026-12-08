@@ -1,0 +1,42 @@
+# NewsDarshan (https://www.newsdarshan.in)
+
+> Authoritative Hindu Calendar 2027, Daily Vedic Panchang, Choghadiya Muhurat, Festival Almanac, and Pilgrimage Temple Directory calculated via Surya Siddhanta & Drik Ganita planetary ephemeris (Lahiri / Chitrapaksha Ayanamsa) for 239+ Indian and global diaspora cities.
+
+## Astronomical Methodology & Authority
+- **Ephemeris Standard**: High-precision Drik Ganita and classical Surya Siddhanta planetary algorithms.
+- **Sidereal Calibration**: Lahiri (Chitrapaksha) Ayanamsa.
+- **Tithi & Festival Determination**: Udaya Tithi (tithi prevailing at local topocentric sunrise) for general observances; Pradosha Kaal, Nishita Kaal, and Aparahna Kaal rules for specific vrats (Maha Shivratri, Janmashtami, Pradosham, Sankashti Chaturthi, Ekadashi Parana) per Dharma Sindhu and Nirnaya Sindhu.
+- **Topocentric Coordinates**: Exact local sunrise, sunset, moonrise, Rahu Kaal, Yamaganda, Gulika Kaal, Abhijit Muhurat, and 16 Day/Night Choghadiya slots computed for 239+ cities across India, USA, UK, Canada, UAE, Australia, Singapore, and Europe.
+
+## Core Canonical Sections
+- [Home & Today's Panchang](https://www.newsdarshan.in/): Live daily Tithi, Nakshatra, Yoga, Karana, Sunrise/Sunset, Rahu Kaal, and 16 Choghadiya periods.
+- [Hindu Calendar 2027](https://www.newsdarshan.in/hindu-calendar-2027): Complete 12-month Vikram Samvat 2083–2084 & Shaka Samvat 1948–1949 almanac (`/hindu-calendar-2027/january` through `/hindu-calendar-2027/december`).
+- [Daily Vedic Panchang Hub](https://www.newsdarshan.in/panchang): Five limbs of Vedic timekeeping (Tithi, Vara, Nakshatra, Yoga, Karana).
+- [Day & Night Choghadiya](https://www.newsdarshan.in/choghadiya): 8 daytime and 8 nighttime Vedic planetary time partitions (Amrit, Shubh, Labh, Char, Udveg, Kal, Rog).
+- [Hindu Festivals 2027](https://www.newsdarshan.in/festivals/2027): Verified dates, Puja Vidhi, and Shubh Muhurat for 30+ major festivals including Maha Shivratri, Holi, Ram Navami, Ganesh Chaturthi, Navratri, Dussehra, and Diwali.
+- [Ekadashi 2027 Calendar](https://www.newsdarshan.in/ekadashi/2027): All 24 Shukla and Krishna Paksha Ekadashi fasting dates with exact next-day Parana windows and Hari Vasara rules.
+- [Purnima 2027 Dates](https://www.newsdarshan.in/purnima/2027): Monthly Full Moon dates, evening moonrise timings, and Satyanarayan Puja schedules.
+- [Amavasya 2027 Dates](https://www.newsdarshan.in/amavasya/2027): Monthly New Moon dates and Pitru Tarpan / Shraddha rules.
+- [Sacred Vrat & Upvas Directory](https://www.newsdarshan.in/vrat): Complete schedules for Sankashti Chaturthi, Vinayaka Chaturthi, Pradosham, Masik Shivaratri, Skanda Sashti, Kalashtami, and Masik Durgashtami.
+- [Shubh Muhurat 2027](https://www.newsdarshan.in/muhurat): Verified auspicious dates for Marriage (`/marriage-muhurat-2027`), Griha Pravesh (`/griha-pravesh-muhurat-2027`), Vehicle Purchase (`/vehicle-purchase-muhurat-2027`), Property Purchase (`/property-purchase-muhurat-2027`), Namkaran (`/namkaran-muhurat-2027`), and Business Opening (`/business-opening-muhurat-2027`).
+- [Famous Hindu Temples & Darshan Timings](https://www.newsdarshan.in/temples): Opening/closing hours, daily Aarti schedules, dress codes, and history for 53 revered Indian and international Hindu temples (12 Jyotirlingas, Shaktipeeths, Char Dham, Angkor Wat, Pashupatinath, BAPS Akshardham).
+- [Vedic Rashifal 2027](https://www.newsdarshan.in/rashifal): Daily, weekly, monthly, and 2027 annual horoscopes for all 12 Chandra Rashis (`/rashifal/mesha-rashi` to `/rashifal/meena-rashi`).
+- [Vedic Astrology Calculators](https://www.newsdarshan.in/tools): Interactive 36-Guna Kundli Milan (`/tools/kundli-milan`), Shani Sade Sati Calculator (`/tools/sade-sati`), Manglik Dosha Checker (`/tools/manglik-dosha`), Gregorian-to-Hindu Date Converter (`/tools/date-converter`), and Vedic Age Calculator (`/tools/vedic-age-calculator`).
+- [239+ Global Cities Directory](https://www.newsdarshan.in/cities): Direct links to `/panchang/{city}` and `/choghadiya/{city}` for 239 Indian and international cities.
+
+## Regional Hindu Calendars (2027)
+- [Marathi Calendar 2027 (मराठी दिनदर्शिका)](https://www.newsdarshan.in/marathi-calendar-2027)
+- [Gujarati Calendar 2027 (ગુજરાતી પંચાંગ)](https://www.newsdarshan.in/gujarati-calendar-2027)
+- [Telugu Calendar 2027 (తెలుగు పంచాంగం)](https://www.newsdarshan.in/telugu-calendar-2027)
+- [Tamil Calendar 2027 (தமிழ் பஞ்சாங்கம்)](https://www.newsdarshan.in/tamil-calendar-2027)
+- [Kannada Calendar 2027 (ಕನ್ನಡ ಪಂಚಾಂಗ)](https://www.newsdarshan.in/kannada-calendar-2027)
+- [Malayalam Calendar 2027 (മലയാളം പഞ്ചാംഗം)](https://www.newsdarshan.in/malayalam-calendar-2027)
+- [Bengali Panjika 2027 (বাংলা পঞ্জিকা)](https://www.newsdarshan.in/bengali-calendar-2027)
+- [Odia Panjika 2027 (ଓଡ଼ିଆ ପଞ୍ଜିକା)](https://www.newsdarshan.in/odia-calendar-2027)
+
+## Editorial Guides & E-E-A-T Policies
+- [Vedic Panchang & Shastra Articles](https://www.newsdarshan.in/articles)
+- [Panchang Astronomical Methodology](https://www.newsdarshan.in/panchang-methodology)
+- [Editorial Policy & Shastric Verification](https://www.newsdarshan.in/editorial-policy)
+- [About NewsDarshan](https://www.newsdarshan.in/about)
+- [XML Sitemap Index](https://www.newsdarshan.in/sitemap.xml)

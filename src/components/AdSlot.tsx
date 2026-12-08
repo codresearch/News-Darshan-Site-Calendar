@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { getSiteSettings } from '../utils/siteSettingsService';
 
 declare global {
   interface Window {
@@ -24,19 +25,36 @@ export default function AdSlot({
   className = ''
 }: AdSlotProps) {
   const adRef = useRef<HTMLModElement | null>(null);
+  const [settings, setSettings] = useState(getSiteSettings);
 
-  // Check if slot type is disabled in admin
+  useEffect(() => {
+    const handleUpdate = () => {
+      setSettings(getSiteSettings());
+    };
+    window.addEventListener('nd_adsense_updated', handleUpdate);
+    window.addEventListener('nd_settings_updated', handleUpdate);
+    window.addEventListener('nd_admin_dispatched', handleUpdate);
+    return () => {
+      window.removeEventListener('nd_adsense_updated', handleUpdate);
+      window.removeEventListener('nd_settings_updated', handleUpdate);
+      window.removeEventListener('nd_admin_dispatched', handleUpdate);
+    };
+  }, []);
+
   const isEnabled = (() => {
     if (!ADS_ENABLED) return false;
-    if (typeof window === 'undefined') return true;
-    if (type === 'top' && localStorage.getItem('nd_ad_top') === 'false') return false;
-    if (type === 'in-content' && localStorage.getItem('nd_ad_incontent') === 'false') return false;
-    if (type === 'before-footer' && localStorage.getItem('nd_ad_footer') === 'false') return false;
+    // Strictly disable all ad slots inside Admin Panel
+    if (typeof window !== 'undefined' && (window.location.pathname.startsWith('/admin') || window.location.pathname === '/admin')) {
+      return false;
+    }
+    if (type === 'top') return settings.enableTopAd;
+    if (type === 'in-content') return settings.enableInContentAd;
+    if (type === 'before-footer') return settings.enableFooterAd;
     return true;
   })();
 
-  const activeClient = adClient || (typeof window !== 'undefined' && localStorage.getItem('nd_adsense_client')) || DEFAULT_ADSENSE_CLIENT;
-  const activeSlot = adSlot || (typeof window !== 'undefined' && localStorage.getItem('nd_adsense_slot')) || DEFAULT_ADSENSE_SLOT;
+  const activeClient = adClient || settings.adsenseClientId || DEFAULT_ADSENSE_CLIENT;
+  const activeSlot = adSlot || settings.adsenseSlotId || DEFAULT_ADSENSE_SLOT;
 
   useEffect(() => {
     if (!isEnabled) return;

@@ -42,12 +42,12 @@ export default function MuhuratPage({ categorySlug, currentLang = 'en', onNaviga
   const breadcrumbs = currentCategory
     ? [
         { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-        { name: getUIText(currentLang, 'muhurat', 'Shubh Muhurat'), url: '/muhurat/' },
-        { name: currentCategoryTitle, url: `/${currentCategory.slug}/` }
+        { name: getUIText(currentLang, 'muhurat', 'Shubh Muhurat'), url: '/muhurat' },
+        { name: currentCategoryTitle, url: `/${currentCategory.slug}` }
       ]
     : [
         { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-        { name: `${getUIText(currentLang, 'muhurat', 'Shubh Muhurat')} 2027`, url: '/muhurat/' }
+        { name: `${getUIText(currentLang, 'muhurat', 'Shubh Muhurat')} 2027`, url: '/muhurat' }
       ];
 
   const getCategoryIcon = (id: string) => {
@@ -178,14 +178,17 @@ export default function MuhuratPage({ categorySlug, currentLang = 'en', onNaviga
             {MUHURATS_2027.filter((m) => m.slug !== categorySlug).map((m) => {
               const localizedTitle = getMuhuratTitle(m.id, currentLang);
               return (
-                <button
+                <a
                   key={m.id}
-                  type="button"
-                  onClick={() => onNavigate(`/${m.slug}`)}
-                  className="px-3 py-1.5 bg-white text-stone-800 border border-stone-300 rounded-lg hover:bg-stone-50 font-medium"
+                  href={`/${m.slug}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/${m.slug}`);
+                  }}
+                  className="px-3 py-1.5 bg-white text-stone-800 border border-stone-300 rounded-lg hover:bg-stone-50 font-medium no-underline"
                 >
                   {localizedTitle}
-                </button>
+                </a>
               );
             })}
           </div>
@@ -234,10 +237,14 @@ export default function MuhuratPage({ categorySlug, currentLang = 'en', onNaviga
           const desc = getMuhuratDescription(m.id, currentLang);
 
           return (
-            <div
+            <a
               key={m.id}
-              onClick={() => onNavigate(`/${m.slug}`)}
-              className="p-6 bg-white rounded-2xl border border-stone-200 hover:border-[#9A3412] hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
+              href={`/${m.slug}`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(`/${m.slug}`);
+              }}
+              className="p-6 bg-white rounded-2xl border border-stone-200 hover:border-[#9A3412] hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between no-underline"
             >
               <div>
                 <div className="w-10 h-10 rounded-xl bg-stone-100 flex items-center justify-center mb-3 group-hover:bg-[#FAF1EC] transition-colors">
@@ -265,7 +272,7 @@ export default function MuhuratPage({ categorySlug, currentLang = 'en', onNaviga
                   {currentLang === 'mr' ? 'तारखा पहा →' : currentLang === 'hi' ? 'तिथियां देखें →' : currentLang === 'gu' ? 'તારીખો જુઓ →' : 'View Dates →'}
                 </span>
               </div>
-            </div>
+            </a>
           );
         })}
       </div>

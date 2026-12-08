@@ -28,7 +28,7 @@ export default function BabyNamesPage({ currentLang = 'en', onNavigate }: BabyNa
 
   const breadcrumbs = [
     { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: getUIText(currentLang, 'babyNames', 'Baby Names'), url: '/baby-names/' }
+    { name: getUIText(currentLang, 'babyNames', 'Baby Names'), url: '/baby-names' }
   ];
 
   return (

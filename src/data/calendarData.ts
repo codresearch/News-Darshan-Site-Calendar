@@ -1148,5 +1148,42 @@ export const ARTICLES_DATA: Article[] = [
       { question: 'Which is the best Choghadiya for starting a journey?', answer: 'Amrit, Shubh, and Chal Choghadiyas are traditionally considered ideal for beginning travels.' },
       { question: 'Does Choghadiya timing vary by city?', answer: 'Yes, because Choghadiya intervals are calculated by dividing the exact local day length (sunset minus sunrise) by eight, timings vary by location.' }
     ]
+  },
+  {
+    slug: 'ekadashi-vrat-rules-parana-science',
+    title: 'Ekadashi Vrat Rules & Parana Science: Harivasara and Dwadashi Windows Explained',
+    category: 'Vrat & Observances',
+    readTime: '6 min read',
+    publishedDate: '2026-10-02',
+    excerpt: 'Understand the scriptural rules of Ekadashi fasting, the difference between Smarta and Vaishnava Ekadashi, Harivasara restrictions, and how Parana timings are calculated.',
+    content: [
+      'Ekadashi—the eleventh lunar day (Tithi) of both the waxing (Shukla) and waning (Krishna) fortnights—is revered across Hindu scriptures such as the Padma Purana and Skanda Purana as the supreme day of spiritual discipline, meditation, and detoxification.',
+      'Determining the exact Gregorian date of an Ekadashi fast requires analyzing Arunodaya (the 96-minute period equal to four Ghatis before local sunrise). When Dashami (the tenth tithi) extends into Arunodaya, the Ekadashi is classified as Viddha (mixed with Dashami). While Smarta householders observe Ekadashi when it prevails at sunrise, Bhagavata and Vaishnava traditions strictly fast on Shuddha (pure) Ekadashi, moving the fast to Dwadashi if any Dashami Vedha touches Arunodaya.',
+      'Equally important is Parana—the ceremonial breaking of the fast on the morning after Ekadashi. Parana must be performed during the Dwadashi tithi before it expires, while strictly avoiding Harivasara (the first one-fourth duration of Dwadashi tithi).',
+      'NewsDarshan computes all 24 Ekadashi dates and next-morning Parana windows for 2027 using precise solar sunrise and lunar elongation tables.'
+    ],
+    relatedFestivals: ['maha-shivratri-2027', 'krishna-janmashtami-2027'],
+    faq: [
+      { question: 'What is Harivasara in Ekadashi Parana?', answer: 'Harivasara is the first quarter (first 25%) of the Dwadashi tithi immediately following Ekadashi. Scriptures state that one should wait for Harivasara to conclude before breaking the Ekadashi fast.' },
+      { question: 'Why are there sometimes two consecutive days of Ekadashi?', answer: 'When Ekadashi touches Arunodaya with Dashami Vedha on day one and extends past sunrise on day two, Smarta followers fast on the first day while Vaishnava/ISKCON followers fast on the second (Mahadwadashi) day.' }
+    ]
+  },
+  {
+    slug: 'rahu-kaal-yamaganda-abhijit-muhurat-guide',
+    title: 'Rahu Kaal, Yamaganda & Abhijit Muhurat: How Daily Vedic Time Windows Work',
+    category: 'Vedic Timekeeping',
+    readTime: '5 min read',
+    publishedDate: '2026-10-05',
+    excerpt: 'Learn how daily Rahu Kaal, Yamaganda, Gulika Kaal, and the auspicious midday Abhijit Muhurat are mathematically derived from your city sunrise and sunset.',
+    content: [
+      'In Vedic Panchang timekeeping, the daytime span between local Sunrise (Suryodaya) and Sunset (Suryasta) is known as Dinamana. Rather than using fixed clock hours (which assume a 6:00 AM sunrise and 6:00 PM sunset), authentic Panchang divides the actual Dinamana into eight equal segments.',
+      'Each day of the week assigns one of these eight daytime segments to Rahu Kaal, one to Yamaganda, and one to Gulika Kaal. Because Rahu Kaal is governed by the shadow node Rahu, initiating new contracts, weddings, or financial investments is avoided during that 1.5-hour window, though routine ongoing work continues unhindered.',
+      'Conversely, Abhijit Muhurat spans the 48-minute window (two Ghatis) centered directly on local Solar Noon (Madhyahna)—the exact midpoint between sunrise and sunset. Classical Muhurat texts celebrate Abhijit Muhurat as capable of neutralizing minor planetary afflictions when urgent auspicious work must be undertaken.'
+    ],
+    relatedFestivals: ['ram-navami-2027', 'akshaya-tritiya-2027'],
+    faq: [
+      { question: 'How is Rahu Kaal calculated for my city?', answer: 'Subtract local sunrise from local sunset to find total daylight duration, divide by 8, and select the segment corresponding to the weekday (e.g., 2nd segment on Monday, 8th on Sunday, 5th on Wednesday).' },
+      { question: 'What is the duration of Abhijit Muhurat?', answer: 'Abhijit Muhurat lasts approximately one fifteenth (1/15th) of the daytime duration—roughly 48 minutes centered on local solar noon.' }
+    ]
   }
 ];

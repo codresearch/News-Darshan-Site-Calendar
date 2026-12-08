@@ -43,7 +43,7 @@ export default function TemplesPage({
 
   const breadcrumbs = [
     { name: getUIText(currentLang, 'home', 'Home'), url: '/' },
-    { name: getUIText(currentLang, 'temples', 'Famous Hindu Temples & Timings'), url: '/temples/' }
+    { name: getUIText(currentLang, 'temples', 'Famous Hindu Temples & Timings'), url: '/temples' }
   ];
 
   const categories = [
@@ -213,11 +213,17 @@ export default function TemplesPage({
                       isMarathi ? 'पावन तीर्थ' : isHindi ? 'पवित्र तीर्थ' : 'Holy Shrine'
                     )}
                   </span>
-                  <h2
-                    onClick={() => onNavigate(`/temples/${temple.id}`)}
-                    className="text-xl font-bold text-stone-900 hover:text-[#9A3412] cursor-pointer font-serif mt-2 transition-colors"
-                  >
-                    {isIndic ? temple.nameHi : temple.name}
+                  <h2 className="text-xl font-bold text-stone-900 font-serif mt-2">
+                    <a
+                      href={`/temples/${temple.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/temples/${temple.id}`);
+                      }}
+                      className="hover:text-[#9A3412] transition-colors no-underline"
+                    >
+                      {isIndic ? temple.nameHi : temple.name}
+                    </a>
                   </h2>
                   <div className="text-xs text-stone-500 flex items-center gap-1 mt-1 font-medium">
                     <MapPin className="w-3.5 h-3.5 text-[#9A3412] shrink-0" />
@@ -228,12 +234,16 @@ export default function TemplesPage({
                   </div>
                 </div>
 
-                <div
-                  onClick={() => onNavigate(`/temples/${temple.id}`)}
-                  className="w-10 h-10 rounded-xl bg-amber-100 text-[#9A3412] flex items-center justify-center text-xl shrink-0 font-serif border border-amber-200 cursor-pointer hover:scale-105 transition-transform"
+                <a
+                  href={`/temples/${temple.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(`/temples/${temple.id}`);
+                  }}
+                  className="w-10 h-10 rounded-xl bg-amber-100 text-[#9A3412] flex items-center justify-center text-xl shrink-0 font-serif border border-amber-200 cursor-pointer hover:scale-105 transition-transform no-underline"
                 >
                   {temple.region === 'international' ? '🌍' : temple.category === 'jyotirlinga' ? '🕉️' : temple.category === 'shaktipeeth' ? '🔱' : '🪷'}
-                </div>
+                </a>
               </div>
 
               {/* Deity */}
@@ -282,14 +292,17 @@ export default function TemplesPage({
                 {temple.aartis.length} {isMarathi ? 'आरत्या' : isHindi ? 'आरतियां' : 'Aartis'}
               </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate(`/temples/${temple.id}`)}
-                className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-[#9A3412] hover:bg-[#802B0F] text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-2xs"
+              <a
+                href={`/temples/${temple.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(`/temples/${temple.id}`);
+                }}
+                className="inline-flex items-center gap-1 px-3.5 py-1.5 bg-[#9A3412] hover:bg-[#802B0F] text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-2xs no-underline"
               >
                 <span>{isMarathi ? 'आरती व दर्शन वेळ' : isHindi ? 'आरती व दर्शन सारणी' : 'Aarti & Darshan Timings'}</span>
                 <ChevronRight className="w-4 h-4" />
-              </button>
+              </a>
             </div>
           </div>
         ))}

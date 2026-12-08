@@ -3,6 +3,7 @@ import { LanguageCode, CityInfo } from '../types';
 import { SUPPORTED_LANGUAGES, UI_TRANSLATIONS, getUIText } from '../data/localization';
 import { FESTIVALS_2027, MUHURATS_2027, RASHIFAL_DATA } from '../data/calendarData';
 import { getSiteBranding, SiteBrandingConfig, applyFaviconToHead } from '../utils/brandingService';
+import { getAdminMasterConfig, AdminMasterConfig } from '../utils/adminMasterStore';
 import { Search, MapPin, Bell, Globe, Menu, X, Sparkles, ChevronDown, Check } from 'lucide-react';
 
 interface HeaderProps {
@@ -10,7 +11,7 @@ interface HeaderProps {
   onSelectLang: (lang: LanguageCode) => void;
   currentCity: CityInfo;
   onOpenCityModal: () => void;
-  onOpenNotificationModal: () => void;
+  onOpenNotificationModal?: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -22,26 +23,49 @@ export default function Header({
   onOpenNotificationModal,
   onNavigate
 }: HeaderProps) {
+  const [adminConfig, setAdminConfig] = useState<AdminMasterConfig>(getAdminMasterConfig);
   const [branding, setBranding] = useState<SiteBrandingConfig>(getSiteBranding);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [moreNavDropdownOpen, setMoreNavDropdownOpen] = useState(false);
-  const [currentTimeStr, setCurrentTimeStr] = useState('');
+  const [currentTimeStr, setCurrentTimeStr] = useState<string>(() => {
+    try {
+      return new Date().toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      });
+    } catch {
+      return '';
+    }
+  });
 
-  // Listen to live branding updates
+  // Listen to live branding & master admin updates
   useEffect(() => {
     applyFaviconToHead(branding);
     const handleBrandingUpdate = (e: any) => {
-      if (e.detail) {
-        setBranding(e.detail);
-        applyFaviconToHead(e.detail);
-      }
+      const cfg = getAdminMasterConfig();
+      setAdminConfig(cfg);
+      const br = getSiteBranding();
+      setBranding(br);
+      applyFaviconToHead(br);
     };
+
+    window.addEventListener('nd_admin_master_updated', handleBrandingUpdate);
     window.addEventListener('nd_branding_updated', handleBrandingUpdate);
-    return () => window.removeEventListener('nd_branding_updated', handleBrandingUpdate);
-  }, []);
+    window.addEventListener('nd_admin_dispatched', handleBrandingUpdate);
+    window.addEventListener('nd_settings_updated', handleBrandingUpdate);
+
+    return () => {
+      window.removeEventListener('nd_admin_master_updated', handleBrandingUpdate);
+      window.removeEventListener('nd_branding_updated', handleBrandingUpdate);
+      window.removeEventListener('nd_admin_dispatched', handleBrandingUpdate);
+      window.removeEventListener('nd_settings_updated', handleBrandingUpdate);
+    };
+  }, [branding]);
 
   const t = UI_TRANSLATIONS[currentLang] || UI_TRANSLATIONS.en;
 
@@ -122,11 +146,11 @@ export default function Header({
           {/* Left: Authentic Samvat & Time Coordinates */}
           <div className="flex items-center gap-2 sm:gap-3 text-amber-100 font-medium tracking-wide text-[11px] sm:text-xs">
             <span className="flex items-center gap-1 font-serif font-bold text-amber-300">
-              <span className="text-sm sm:text-base leading-none">{branding.iconSymbol || 'ॐ'}</span> {branding.brandName || 'NewsDarshan'}
+              <span className="text-sm sm:text-base leading-none">{adminConfig.faviconEmoji || branding.iconSymbol || 'ॐ'}</span> {adminConfig.siteName || branding.brandName || 'NewsDarshan'}
             </span>
             <span className="hidden sm:inline text-amber-300/60">•</span>
             <span className="hidden sm:inline">
-              विक्रम संवत २०८३–२०८४ · शक संवत १९४८
+              {adminConfig.headerNotice || 'विक्रम संवत २०८३–२०८४ · शक संवत १९४८'}
             </span>
             {currentTimeStr && (
               <>
@@ -292,15 +316,20 @@ export default function Header({
             
             {/* Zone 1: Brand Wordmark with Vedic Kalash/Om Icon */}
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 lg:flex-none">
-              <button
-                type="button"
-                onClick={() => handleNav('/')}
-                className="text-left group flex items-center gap-1.5 sm:gap-2.5 focus:outline-none min-w-0 truncate"
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/');
+                }}
+                className="text-left group flex items-center gap-1.5 sm:gap-2.5 focus:outline-none min-w-0 truncate cursor-pointer no-underline"
               >
-                {branding.logoType === 'image' && branding.customLogoUrl ? (
+                {(adminConfig.logoUrl || (branding.logoType === 'image' && branding.customLogoUrl)) ? (
                   <img
-                    src={branding.customLogoUrl}
-                    alt={branding.brandName}
+                    src={adminConfig.logoUrl || branding.customLogoUrl}
+                    alt={adminConfig.siteName || branding.brandName}
+                    width={40}
+                    height={40}
                     className="h-8 sm:h-10 w-auto object-contain rounded-xl shrink-0"
                   />
                 ) : (
@@ -310,76 +339,97 @@ export default function Header({
                     } flex items-center justify-center text-white shadow-xs border border-amber-600/40 shrink-0`}
                   >
                     <span className="font-serif font-bold text-lg sm:text-2xl leading-none">
-                      {branding.iconSymbol || 'ॐ'}
+                      {adminConfig.faviconEmoji || branding.iconSymbol || 'ॐ'}
                     </span>
                   </div>
                 )}
                 <div className="min-w-0 truncate">
                   <span className="text-sm xs:text-base sm:text-xl xl:text-2xl font-bold tracking-tight text-stone-900 group-hover:text-[#9A3412] transition-colors font-serif block leading-tight truncate">
-                    {branding.brandName || t.brand || 'NewsDarshan'}
+                    {adminConfig.siteName || branding.brandName || t.brand || 'NewsDarshan'}
                   </span>
                   <span className="hidden sm:block text-[10px] xl:text-[11px] text-stone-600 font-sans tracking-wide uppercase font-semibold truncate">
-                    {branding.tagline || (currentLang === 'hi' ? 'हिन्दू कैलेंडर एवं पंचांग' : 'Vedic Calendar & Panchang')}
+                    {adminConfig.siteTagline || branding.tagline || (currentLang === 'hi' ? 'हिन्दू कैलेंडर एवं पंचांग' : 'Vedic Calendar & Panchang')}
                   </span>
                 </div>
-              </button>
+              </a>
             </div>
 
             {/* Zone 2: Primary Navigation Links (Adaptive, Localized & Fluid across all 12 Languages) */}
             <nav className="hidden lg:flex items-center gap-1 xl:gap-2 text-xs xl:text-sm font-semibold text-stone-800 shrink min-w-0">
-              <button
-                type="button"
-                onClick={() => handleNav('/hindu-calendar-2027')}
-                className="hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0"
+              <a
+                href="/hindu-calendar-2027"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/hindu-calendar-2027');
+                }}
+                className="hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0 no-underline text-stone-800"
               >
                 {t.hinduCalendar || 'Calendar 2027'}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNav('/today')}
-                className="hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0"
+              </a>
+              <a
+                href="/today"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/today');
+                }}
+                className="hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0 no-underline text-stone-800"
               >
                 {t.todayPanchang || "Today's Panchang"}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNav('/choghadiya')}
-                className="hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0"
+              </a>
+              <a
+                href="/choghadiya"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/choghadiya');
+                }}
+                className="hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0 no-underline text-stone-800"
               >
                 {t.todayChoghadiya || 'Choghadiya'}
-              </button>
+              </a>
               
               {/* Visible on xl and wider screens */}
-              <button
-                type="button"
-                onClick={() => handleNav('/rashifal')}
-                className="hidden xl:inline-flex hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap font-bold text-[#9A3412] shrink-0"
+              <a
+                href="/rashifal"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/rashifal');
+                }}
+                className="hidden xl:inline-flex hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap font-bold text-[#9A3412] shrink-0 no-underline"
               >
                 {t.todayHoroscope || 'Rashifal'}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNav('/festivals/2027')}
-                className="hidden xl:inline-flex hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0"
+              </a>
+              <a
+                href="/festivals/2027"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/festivals/2027');
+                }}
+                className="hidden xl:inline-flex hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0 no-underline text-stone-800"
               >
                 {t.festivals || 'Festivals'}
-              </button>
+              </a>
 
               {/* Extra links visible on wide 2xl screens */}
-              <button
-                type="button"
-                onClick={() => handleNav('/muhurat')}
-                className="hidden 2xl:inline-flex hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0"
+              <a
+                href="/muhurat"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/muhurat');
+                }}
+                className="hidden 2xl:inline-flex hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap shrink-0 no-underline text-stone-800"
               >
                 {t.muhurat || 'Muhurat'}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNav('/temples')}
-                className="hidden 2xl:inline-flex hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap text-[#9A3412] font-bold shrink-0"
+              </a>
+              <a
+                href="/temples"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/temples');
+                }}
+                className="hidden 2xl:inline-flex hover:text-[#9A3412] px-2 py-1 rounded-md hover:bg-amber-100/50 transition-colors whitespace-nowrap text-[#9A3412] font-bold shrink-0 no-underline"
               >
                 {t.temples || 'Temples'}
-              </button>
+              </a>
 
               {/* Smart More / अधिक Dropdown */}
               <div className="relative shrink-0">
