@@ -455,70 +455,94 @@ export default function Header({
                       <div className="px-3.5 py-1 font-bold text-[10px] uppercase tracking-wider text-amber-900/80 border-b border-stone-100">
                         ⭐ Vedic Astrology Calculators
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/tools')}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-bold text-[#9A3412]"
+                      <a
+                        href="/tools"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav('/tools');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 font-bold text-[#9A3412] no-underline"
                       >
                         <span>🔮</span>
                         <span>{t.tools || 'All Astrology Tools (सभी टूल्स)'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/kundli-milan')}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold"
+                      </a>
+                      <a
+                        href="/kundli-milan"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav('/kundli-milan');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold no-underline"
                       >
                         <span>💍</span>
                         <span>Kundali Milan (36 Gunas)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/sade-sati')}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold"
+                      </a>
+                      <a
+                        href="/sade-sati"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav('/sade-sati');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold no-underline"
                       >
                         <span>🪐</span>
                         <span>Shani Sade Sati & Dhaiya</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/manglik-dosha')}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold"
+                      </a>
+                      <a
+                        href="/manglik-dosha"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav('/manglik-dosha');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold no-underline"
                       >
                         <span>🔥</span>
                         <span>Manglik Dosha (Kuja Dosha)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/date-converter')}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold"
+                      </a>
+                      <a
+                        href="/date-converter"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav('/date-converter');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold no-underline"
                       >
                         <span>🗓️</span>
                         <span>Hindu Date & Tithi Converter</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/vedic-age-calculator')}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold"
+                      </a>
+                      <a
+                        href="/vedic-age-calculator"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav('/vedic-age-calculator');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold no-underline"
                       >
                         <span>🎂</span>
                         <span>Vedic Solar & Lunar Age</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/sun-visualization')}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold"
+                      </a>
+                      <a
+                        href="/sun-visualization"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav('/sun-visualization');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold no-underline"
                       >
                         <span>☀️</span>
                         <span>Sun Solar Arc & Altitude (सूर्य चाप)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleNav('/moon-phase')}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold"
+                      </a>
+                      <a
+                        href="/moon-phase"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNav('/moon-phase');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-left hover:bg-amber-50 text-stone-900 font-semibold no-underline"
                       >
                         <span>🌙</span>
                         <span>Moon Phase & Chandra Tithi</span>
-                      </button>
+                      </a>
 
                       <div className="my-1.5 border-t border-stone-100" />
                       <div className="px-3.5 py-1 font-bold text-[10px] uppercase tracking-wider text-amber-900/80">
@@ -716,54 +740,72 @@ export default function Header({
                 ⭐ {currentLang === 'mr' ? 'वैदिक टूल्स व कॅल्क्युलेटर:' : currentLang === 'hi' ? 'वैदिक टूल्स एवं कैलकुलेटर:' : 'Astrology Calculators:'}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs font-semibold text-stone-800">
-                <button
-                  type="button"
-                  onClick={() => handleNav('/kundli-milan')}
-                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5"
+                <a
+                  href="/kundli-milan"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('/kundli-milan');
+                  }}
+                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5 text-stone-800 no-underline"
                 >
                   <span>💍</span>
                   <span>Kundali Milan (36 Gunas)</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/sade-sati')}
-                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5"
+                </a>
+                <a
+                  href="/sade-sati"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('/sade-sati');
+                  }}
+                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5 text-stone-800 no-underline"
                 >
                   <span>🪐</span>
                   <span>Shani Sade Sati Checker</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/manglik-dosha')}
-                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5"
+                </a>
+                <a
+                  href="/manglik-dosha"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('/manglik-dosha');
+                  }}
+                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5 text-stone-800 no-underline"
                 >
                   <span>🔥</span>
                   <span>Manglik Dosha Checker</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/date-converter')}
-                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5"
+                </a>
+                <a
+                  href="/date-converter"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('/date-converter');
+                  }}
+                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5 text-stone-800 no-underline"
                 >
                   <span>🗓️</span>
                   <span>Hindu Date & Tithi Converter</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/vedic-age-calculator')}
-                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5"
+                </a>
+                <a
+                  href="/vedic-age-calculator"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('/vedic-age-calculator');
+                  }}
+                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5 text-stone-800 no-underline"
                 >
                   <span>🎂</span>
                   <span>Vedic Solar & Lunar Age</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleNav('/sun-visualization')}
-                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5"
+                </a>
+                <a
+                  href="/sun-visualization"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav('/sun-visualization');
+                  }}
+                  className="w-full text-left py-1.5 px-2 hover:bg-amber-100/60 rounded-md transition-colors flex items-center gap-1.5 text-stone-800 no-underline"
                 >
                   <span>☀️</span>
                   <span>Sun Solar Arc & Altitude</span>
-                </button>
+                </a>
               </div>
             </div>
 

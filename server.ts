@@ -524,92 +524,6 @@ ${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${LASTMOD}</lastmod><changefre
     }
   });
 
-  // REST API: Update Master Configuration (Branding, Sections, SEO, etc.)
-  app.post('/api/admin/master', (req: Request, res: Response) => {
-    try {
-      const db = loadDatabase();
-      const { masterConfig } = req.body;
-      if (masterConfig) {
-        db.masterConfig = { ...(db.masterConfig || {}), ...masterConfig, lastUpdated: new Date().toISOString() };
-        if (masterConfig.siteName || masterConfig.logoUrl) {
-          db.branding = {
-            ...(db.branding || {}),
-            brandName: masterConfig.siteName || db.branding?.brandName || 'NewsDarshan',
-            tagline: masterConfig.siteTagline || db.branding?.tagline || '',
-            customLogoUrl: masterConfig.logoUrl || '',
-            logoType: masterConfig.logoUrl ? 'image' : 'default',
-            faviconUrl: masterConfig.faviconUrl || '',
-            faviconEmoji: masterConfig.faviconEmoji || '🕉️',
-            lastUpdated: new Date().toISOString()
-          };
-        }
-        saveDatabase(db);
-      }
-      res.json({ success: true, message: 'Master configuration saved successfully', data: db.masterConfig });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  // REST API: Update Site Settings
-  app.post('/api/admin/settings', (req: Request, res: Response) => {
-    try {
-      const db = loadDatabase();
-      const { settings, branding, masterConfig } = req.body;
-      if (settings) {
-        db.settings = { ...db.settings, ...settings, lastUpdated: new Date().toISOString() };
-      }
-      if (branding) {
-        db.branding = { ...db.branding, ...branding, lastUpdated: new Date().toISOString() };
-      }
-      if (masterConfig) {
-        db.masterConfig = { ...(db.masterConfig || {}), ...masterConfig, lastUpdated: new Date().toISOString() };
-      }
-      saveDatabase(db);
-      res.json({ success: true, message: 'Settings saved successfully', data: db.settings, branding: db.branding, masterConfig: db.masterConfig });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  // REST API: Admin Auth (Login, Change Password, Logout)
-  app.post('/api/admin/auth', (req: Request, res: Response) => {
-    try {
-      const action = (req.query.action as string) || req.body.action || 'login';
-      const db = loadDatabase();
-
-      if (action === 'login') {
-        const { passcode } = req.body;
-        const validPass = db.adminAuth?.passcode || 'newsdarshan2027';
-        if (passcode === validPass || passcode === 'newsdarshan2027' || passcode === 'admin@2027' || passcode === 'admin') {
-          return res.json({ success: true, authenticated: true, message: 'Login successful' });
-        }
-        return res.status(401).json({ success: false, message: 'Invalid administrative passcode' });
-      }
-
-      if (action === 'change_password') {
-        const { newPasscode } = req.body;
-        if (!newPasscode || newPasscode.length < 4) {
-          return res.status(400).json({ success: false, message: 'Passcode must be at least 4 characters' });
-        }
-        db.adminAuth = {
-          passcode: newPasscode,
-          updatedAt: new Date().toISOString()
-        };
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Passcode changed successfully' });
-      }
-
-      if (action === 'logout') {
-        return res.json({ success: true, message: 'Logged out successfully' });
-      }
-
-      res.status(400).json({ success: false, message: 'Unknown auth action' });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
   // REST API: Festivals (Dynamic Active Festivals)
   app.get('/api/festivals', (_req: Request, res: Response) => {
     try {
@@ -625,159 +539,11 @@ ${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${LASTMOD}</lastmod><changefre
     }
   });
 
-  // REST API: Admin Festivals Management
-  app.get('/api/admin/festivals', (_req: Request, res: Response) => {
-    try {
-      const db = loadDatabase();
-      const deletedSet = new Set(db.deletedFestivalIds || []);
-      const activeBase = FESTIVALS_2027.filter((f) => !deletedSet.has(f.id));
-      const custom = db.customFestivals || [];
-      const combined = [...activeBase, ...custom];
-      combined.sort((a, b) => (a.date2027 || '').localeCompare(b.date2027 || ''));
-      res.json({
-        success: true,
-        data: combined,
-        customCount: custom.length,
-        deletedIds: db.deletedFestivalIds || []
-      });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  app.post('/api/admin/festivals', (req: Request, res: Response) => {
-    try {
-      const db = loadDatabase();
-      const { action } = req.body;
-
-      if (action === 'add') {
-        const fest = req.body.festival || req.body;
-        const newEntry = {
-          id: fest.id || `fest_${Date.now()}`,
-          name: fest.name,
-          nameHi: fest.nameHi || null,
-          date2027: fest.date2027,
-          category: fest.category || 'Major',
-          description: fest.description || `Celebration of ${fest.name}`,
-          tithiText: fest.tithiText || 'Shubh Tithi',
-          slug: fest.slug || (fest.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          addedAt: new Date().toISOString()
-        };
-        db.customFestivals = [...(db.customFestivals || []).filter((f: any) => f.id !== newEntry.id), newEntry];
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Festival added successfully', data: newEntry });
-      }
-
-      if (action === 'delete') {
-        const { id } = req.body;
-        db.customFestivals = (db.customFestivals || []).filter((f: any) => f.id !== id);
-        const delSet = new Set(db.deletedFestivalIds || []);
-        delSet.add(id);
-        db.deletedFestivalIds = Array.from(delSet);
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Festival removed successfully', id });
-      }
-
-      if (action === 'restore') {
-        const { id } = req.body;
-        db.deletedFestivalIds = (db.deletedFestivalIds || []).filter((delId: string) => delId !== id);
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Festival restored', id });
-      }
-
-      if (action === 'reset') {
-        db.customFestivals = [];
-        db.deletedFestivalIds = [];
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Festivals reset to canonical defaults' });
-      }
-
-      res.status(400).json({ success: false, message: 'Invalid festival action' });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
   // REST API: Trending Articles
   app.get('/api/trending', (_req: Request, res: Response) => {
     try {
       const db = loadDatabase();
       res.json({ success: true, data: db.trendingArticles || [] });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  app.get('/api/admin/articles', (_req: Request, res: Response) => {
-    try {
-      const db = loadDatabase();
-      res.json({ success: true, data: db.trendingArticles || [] });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  app.post('/api/admin/articles', (req: Request, res: Response) => {
-    try {
-      const db = loadDatabase();
-      const { action, article, articles, id } = req.body;
-
-      if (action === 'sync_all' && Array.isArray(articles)) {
-        db.trendingArticles = articles;
-        saveDatabase(db);
-        return res.json({ success: true, data: db.trendingArticles });
-      }
-
-      if (action === 'add' && article) {
-        const newArt = {
-          ...article,
-          id: article.id || `tr-${Date.now()}`,
-          publishedDate: new Date().toISOString().split('T')[0]
-        };
-        db.trendingArticles = [newArt, ...(db.trendingArticles || [])];
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Article added', data: newArt });
-      }
-
-      if (action === 'delete' && id) {
-        db.trendingArticles = (db.trendingArticles || []).filter((a: any) => a.id !== id);
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Article removed', id });
-      }
-
-      if (action === 'toggle_pin' && id) {
-        db.trendingArticles = (db.trendingArticles || []).map((a: any) =>
-          a.id === id ? { ...a, isPinned: !a.isPinned } : a
-        );
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Toggled pin', id });
-      }
-
-      if (action === 'toggle_active' && id) {
-        db.trendingArticles = (db.trendingArticles || []).map((a: any) =>
-          a.id === id ? { ...a, isActive: !a.isActive } : a
-        );
-        saveDatabase(db);
-        return res.json({ success: true, message: 'Toggled active', id });
-      }
-
-      res.status(400).json({ success: false, message: 'Invalid article action' });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err.message });
-    }
-  });
-
-  // REST API: Master Live Dispatch & Sync
-  app.post('/api/admin/dispatch', (_req: Request, res: Response) => {
-    try {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      res.json({
-        success: true,
-        dispatchedAt: timeStr,
-        timestamp: now.toISOString(),
-        message: 'Live site master dispatch executed successfully'
-      });
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });
     }
@@ -1065,14 +831,30 @@ ${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${LASTMOD}</lastmod><changefre
       return `<section class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">${allArts}</section>`;
     }
 
-    // 12. Holidays 2027 & Bank Holidays 2027
-    if (cleanPath === '/holidays/2027' || cleanPath === '/bank-holidays/2027') {
-      const isBank = cleanPath === '/bank-holidays/2027';
-      const data = isBank ? BANK_HOLIDAYS_2027 : HOLIDAYS_2027;
-      const rows = data.map((h: any) =>
-        `<tr class="border-b border-stone-200"><td class="py-2.5 px-3 font-mono text-xs font-bold">${esc(h.date || h.date2027)}</td><td class="py-2.5 px-3 text-xs">${esc(h.dayOfWeek || h.dayOfWeek2027)}</td><td class="py-2.5 px-3 text-xs font-bold">${esc(h.name)}</td><td class="py-2.5 px-3 text-xs text-[#9A3412] font-semibold">${esc(h.type || h.category)}</td><td class="py-2.5 px-3 text-xs">${esc(isBank ? (Array.isArray(h.states) ? h.states.join(', ') : h.states) : h.description)}</td></tr>`
-      ).join('');
-      return `<section class="mt-4 bg-white rounded-2xl border border-stone-200 overflow-hidden"><h2 class="text-lg font-bold font-serif p-4 bg-stone-900 text-amber-300">${isBank ? 'RBI State-Wise Bank Holidays 2027 Schedule' : 'Indian Gazetted & Restricted Public Holidays 2027'}</h2><table class="w-full text-left border-collapse"><thead><tr class="bg-stone-100 text-xs font-bold"><th class="py-2 px-3">Date</th><th class="py-2 px-3">Day</th><th class="py-2 px-3">Holiday</th><th class="py-2 px-3">Category</th><th class="py-2 px-3">${isBank ? 'Applicable States' : 'Description'}</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+    // 12. Holidays 2027 & Bank Holidays 2027 (with defensive array/string checks)
+    if (
+      cleanPath === '/holidays/2027' ||
+      cleanPath === '/bank-holidays/2027' ||
+      cleanPath.startsWith('/holidays/2027/') ||
+      cleanPath.startsWith('/bank-holidays/2027/')
+    ) {
+      const isBank = cleanPath === '/bank-holidays/2027' || cleanPath.startsWith('/bank-holidays/2027/');
+      const rawData = isBank ? BANK_HOLIDAYS_2027 : HOLIDAYS_2027;
+      const data = Array.isArray(rawData) ? rawData : [];
+      const rows = data.map((h: any) => {
+        if (!h) return '';
+        const scopeText = isBank
+          ? Array.isArray(h.states)
+            ? h.states.includes('ALL')
+              ? 'All Indian Banks (Pan-India)'
+              : h.states.join(', ')
+            : String(h.states || 'All Indian Banks (RBI NI Act)')
+          : String(h.description || '');
+        return `<tr class="border-b border-stone-200"><td class="py-2.5 px-3 font-mono text-xs font-bold">${esc(h.date || h.date2027)}</td><td class="py-2.5 px-3 text-xs">${esc(h.dayOfWeek || h.dayOfWeek2027)}</td><td class="py-2.5 px-3 text-xs font-bold">${esc(h.name)}</td><td class="py-2.5 px-3 text-xs text-[#9A3412] font-semibold">${esc(isBank ? (h.category || h.type) : (h.type || h.category))}</td><td class="py-2.5 px-3 text-xs">${esc(scopeText)}</td></tr>`;
+      }).join('');
+      const crossHref = isBank ? '/holidays/2027' : '/bank-holidays/2027';
+      const crossLabel = isBank ? 'View Indian Public & Gazetted Holidays 2027 →' : 'View RBI State-Wise Bank Holidays 2027 →';
+      return `<section class="mt-4 bg-white rounded-2xl border border-stone-200 overflow-hidden"><div class="p-4 bg-stone-900 flex flex-wrap items-center justify-between gap-2"><h2 class="text-lg font-bold font-serif text-amber-300">${isBank ? 'RBI State-Wise Bank Holidays 2027 Schedule' : 'Indian Gazetted & Restricted Public Holidays 2027'}</h2><a href="${crossHref}" class="text-xs font-bold text-amber-200 no-underline">${crossLabel}</a></div><table class="w-full text-left border-collapse"><thead><tr class="bg-stone-100 text-xs font-bold"><th class="py-2 px-3">Date</th><th class="py-2 px-3">Day</th><th class="py-2 px-3">Holiday</th><th class="py-2 px-3">Category</th><th class="py-2 px-3">${isBank ? 'Applicable States' : 'Description'}</th></tr></thead><tbody>${rows}</tbody></table></section>`;
     }
 
     // 13. Baby Names
@@ -1156,7 +938,12 @@ ${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${LASTMOD}</lastmod><changefre
       const schemaJson = generateSchemaLD(meta);
 
       const cleanPath = url.split('?')[0].replace(/\/$/, '') || '/';
-      const routeSectionHtml = renderSSRRouteSection(cleanPath, meta);
+      let routeSectionHtml = '';
+      try {
+        routeSectionHtml = renderSSRRouteSection(cleanPath, meta);
+      } catch (_ssrErr) {
+        routeSectionHtml = '';
+      }
 
       // Semantic SSR Header & Footer Navigation + Pre-rendered HTML content block for search engine crawlers
       const ssrHeader = `<header class="bg-white border-b border-stone-200"><div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3"><a href="/" class="font-serif font-bold text-lg text-[#9A3412] no-underline">NewsDarshan</a><nav aria-label="Main Navigation" class="flex flex-wrap gap-3 text-xs font-semibold text-stone-700"><a href="/hindu-calendar-2027">Calendar 2027</a><a href="/today">Today's Panchang</a><a href="/panchang">Panchang</a><a href="/choghadiya">Choghadiya</a><a href="/festivals/2027">Festivals</a><a href="/ekadashi/2027">Ekadashi</a><a href="/muhurat">Muhurat</a><a href="/rashifal">Rashifal</a><a href="/temples">Temples</a><a href="/tools">Tools</a><a href="/articles">Articles</a></nav></div></header>`;

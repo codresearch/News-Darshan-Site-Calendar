@@ -21,10 +21,6 @@ import MoonPhaseTracker from './components/MoonPhaseTracker';
 import SunVisualization from './components/SunVisualization';
 import Breadcrumbs from './components/Breadcrumbs';
 import { getUIText } from './data/localization';
-import { syncSettingsFromServer } from './utils/siteSettingsService';
-import { syncMasterConfigFromServer } from './utils/adminMasterStore';
-import { syncFestivalsFromServer } from './utils/festivalService';
-import { syncTrendingArticlesFromServer } from './utils/trendingArticlesService';
 
 // Pages (Core entry pages loaded immediately; specialized route modules split into lazy chunks)
 import HomePage from './pages/HomePage';
@@ -49,7 +45,6 @@ const TemplesPage = lazy(() => import('./pages/TemplesPage'));
 const TempleDetailPage = lazy(() => import('./pages/TempleDetailPage'));
 const EEATPages = lazy(() => import('./pages/EEATPages'));
 const SitemapPage = lazy(() => import('./pages/SitemapPage'));
-const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 export default function App() {
   // Current route pathname
@@ -120,11 +115,6 @@ export default function App() {
       }
     };
     initLocation();
-    // Sync initial state from backend
-    syncMasterConfigFromServer();
-    syncSettingsFromServer();
-    syncFestivalsFromServer();
-    syncTrendingArticlesFromServer();
   }, []);
 
   // Check and execute URL redirects (301/302/307/308)
@@ -708,16 +698,7 @@ export default function App() {
       return <EEATPages pageType={typeKey} onNavigate={handleNavigate} />;
     }
 
-    // 17. Admin Console
-    if (cleanPath === '/admin') {
-      return (
-        <Suspense fallback={<div className="p-8 text-center text-sm text-stone-600">Loading Admin Console...</div>}>
-          <AdminPage onNavigate={handleNavigate} />
-        </Suspense>
-      );
-    }
-
-    // 18. HTML Sitemap Index
+    // 17. HTML Sitemap Index
     if (cleanPath === '/sitemap') {
       return <SitemapPage currentLang={currentLang} onNavigate={handleNavigate} />;
     }
@@ -783,11 +764,7 @@ export default function App() {
       />
 
       {/* Main Content Viewport */}
-      <main className={`flex-1 w-full mx-auto py-6 sm:py-8 ${
-        cleanPath === '/admin'
-          ? 'max-w-[1680px] px-4 sm:px-6 lg:px-8 xl:px-10'
-          : 'max-w-7xl px-4 sm:px-6 lg:px-8'
-      }`}>
+      <main className="flex-1 w-full mx-auto py-6 sm:py-8 max-w-7xl px-4 sm:px-6 lg:px-8">
         <Suspense fallback={<div className="py-12 text-center text-sm text-stone-600">Loading Vedic Almanac...</div>}>
           {renderContent()}
         </Suspense>
@@ -796,8 +773,8 @@ export default function App() {
       {/* Footer */}
       <Footer onNavigate={handleNavigate} />
 
-      {/* Sticky Bottom Anchor Ad (When enabled in Admin, hidden on /admin) */}
-      {cleanPath !== '/admin' && !currentPath.startsWith('/admin') && <StickyAnchorAd />}
+      {/* Sticky Bottom Anchor Ad */}
+      <StickyAnchorAd />
 
       {/* City Switcher Modal */}
       <CitySelectorModal

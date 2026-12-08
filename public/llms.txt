@@ -21,7 +21,7 @@
 - [Shubh Muhurat 2027](https://www.newsdarshan.in/muhurat): Verified auspicious dates for Marriage (`/marriage-muhurat-2027`), Griha Pravesh (`/griha-pravesh-muhurat-2027`), Vehicle Purchase (`/vehicle-purchase-muhurat-2027`), Property Purchase (`/property-purchase-muhurat-2027`), Namkaran (`/namkaran-muhurat-2027`), and Business Opening (`/business-opening-muhurat-2027`).
 - [Famous Hindu Temples & Darshan Timings](https://www.newsdarshan.in/temples): Opening/closing hours, daily Aarti schedules, dress codes, and history for 53 revered Indian and international Hindu temples (12 Jyotirlingas, Shaktipeeths, Char Dham, Angkor Wat, Pashupatinath, BAPS Akshardham).
 - [Vedic Rashifal 2027](https://www.newsdarshan.in/rashifal): Daily, weekly, monthly, and 2027 annual horoscopes for all 12 Chandra Rashis (`/rashifal/mesha-rashi` to `/rashifal/meena-rashi`).
-- [Vedic Astrology Calculators](https://www.newsdarshan.in/tools): Interactive 36-Guna Kundli Milan (`/tools/kundli-milan`), Shani Sade Sati Calculator (`/tools/sade-sati`), Manglik Dosha Checker (`/tools/manglik-dosha`), Gregorian-to-Hindu Date Converter (`/tools/date-converter`), and Vedic Age Calculator (`/tools/vedic-age-calculator`).
+- [Vedic Astrology Calculators](https://www.newsdarshan.in/tools): Interactive 36-Guna Kundli Milan (`/kundli-milan`), Shani Sade Sati Calculator (`/sade-sati`), Manglik Dosha Checker (`/manglik-dosha`), Gregorian-to-Hindu Date Converter (`/date-converter`), and Vedic Age Calculator (`/vedic-age-calculator`).
 - [239+ Global Cities Directory](https://www.newsdarshan.in/cities): Direct links to `/panchang/{city}` and `/choghadiya/{city}` for 239 Indian and international cities.
 
 ## Regional Hindu Calendars (2027)

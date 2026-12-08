@@ -31,27 +31,6 @@ switch ($path) {
     case 'notifications':
         require_once __DIR__ . '/notifications/subscribe.php';
         break;
-    case 'admin/auth':
-        require_once __DIR__ . '/admin/auth.php';
-        break;
-    case 'admin/festivals':
-        require_once __DIR__ . '/admin/festivals.php';
-        break;
-    case 'admin/settings':
-        require_once __DIR__ . '/admin/settings.php';
-        break;
-    case 'admin/seo':
-        require_once __DIR__ . '/admin/seo.php';
-        break;
-    case 'admin/redirects':
-        require_once __DIR__ . '/admin/redirects.php';
-        break;
-    case 'admin/articles':
-        require_once __DIR__ . '/admin/articles.php';
-        break;
-    case 'admin/analytics':
-        require_once __DIR__ . '/admin/analytics.php';
-        break;
     default:
         http_response_code(404);
         echo json_encode(['success' => false, 'error' => 'API endpoint not found: /api/' . $path]);

@@ -119,13 +119,39 @@ if (Database::isConnected()) {
     }
 }
 
-// 3. Obtain path-specific SEO metadata, JSON-LD, and crawlable SSR HTML
-$meta = SEOEngine::getMetadata($cleanPath);
+// 3. Obtain path-specific SEO metadata, JSON-LD, and crawlable SSR HTML with defensive error handling
+try {
+    $meta = SEOEngine::getMetadata($cleanPath);
+} catch (\Throwable $e) {
+    $meta = [
+        'title' => 'Hindu Calendar 2027 & Daily Panchang | NewsDarshan',
+        'description' => 'Explore Hindu Calendar 2027 with Daily Panchang, Tithi, Nakshatra, Choghadiya, Regional Calendars, Festivals, Vrat dates, and Shubh Muhurat.',
+        'h1' => 'Hindu Calendar 2027 & Daily Panchang',
+        'canonicalUrl' => SITE_URL . ($cleanPath === '/' ? '/' : $cleanPath),
+        'robots' => 'index, follow',
+        'breadcrumbs' => [['name' => 'Home', 'url' => '/']],
+        'schemaType' => 'WebPage',
+        'faq' => []
+    ];
+}
+
 if (!empty($meta['isNotFound'])) {
     http_response_code(404);
 }
-$schemaJson = SEOEngine::generateSchemaLD($meta);
-$ssrContent = SEOEngine::generatePreRenderedContent($meta, $cleanPath);
+
+try {
+    $schemaJson = SEOEngine::generateSchemaLD($meta);
+} catch (\Throwable $e) {
+    $schemaJson = '[]';
+}
+
+try {
+    $ssrContent = SEOEngine::generatePreRenderedContent($meta, $cleanPath);
+} catch (\Throwable $e) {
+    $safeH1 = htmlspecialchars((string)($meta['h1'] ?? 'Hindu Calendar 2027'), ENT_QUOTES, 'UTF-8');
+    $safeDesc = htmlspecialchars((string)($meta['description'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $ssrContent = '<main class="max-w-7xl mx-auto px-4 py-8"><h1 class="text-3xl font-bold font-serif">' . $safeH1 . '</h1><p class="mt-2 text-stone-600">' . $safeDesc . '</p></main>';
+}
 
 // 4. Locate the HTML template (dist/index.html or root index.html)
 $templatePath = __DIR__ . '/dist/index.html';
@@ -135,7 +161,7 @@ if (!file_exists($templatePath)) {
 
 if (!file_exists($templatePath)) {
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' . htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8') . '</title></head><body><div id="root">' . $ssrContent . '</div></body></html>';
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>' . htmlspecialchars((string)($meta['title'] ?? 'NewsDarshan'), ENT_QUOTES, 'UTF-8') . '</title></head><body><div id="root">' . $ssrContent . '</div></body></html>';
     exit;
 }
 
@@ -151,8 +177,11 @@ $stripPatterns = [
 ];
 $html = preg_replace($stripPatterns, '', $html);
 
-$e = function (string $val): string {
-    return htmlspecialchars($val, ENT_QUOTES, 'UTF-8');
+$e = function (mixed $val): string {
+    if (is_array($val)) {
+        $val = implode(', ', array_map('strval', $val));
+    }
+    return htmlspecialchars((string)($val ?? ''), ENT_QUOTES, 'UTF-8');
 };
 
 $title = $meta['title'] ?? 'Hindu Calendar 2027 & Daily Panchang | NewsDarshan';
@@ -164,7 +193,7 @@ $ogImage = $meta['ogImage'] ?? (SITE_URL . '/og-image.jpg');
 $ogType = $meta['ogType'] ?? (($meta['schemaType'] ?? '') === 'Article' ? 'article' : 'website');
 $ogAlt = $meta['h1'] ?? $title;
 $robots = $meta['robots'] ?? 'index, follow';
-if (!empty($_SERVER['QUERY_STRING']) && empty($meta['isNotFound']) && $cleanPath !== '/admin') {
+if (!empty($_SERVER['QUERY_STRING']) && empty($meta['isNotFound'])) {
     $robots = 'noindex, follow';
 }
 

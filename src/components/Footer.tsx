@@ -255,11 +255,20 @@ export default function Footer({ onNavigate }: FooterProps) {
               </li>
               <li>
                 <a
-                  href="/holidays"
-                  onClick={(e) => handleNav('/holidays', e)}
+                  href="/holidays/2027"
+                  onClick={(e) => handleNav('/holidays/2027', e)}
                   className="hover:text-white transition-colors"
                 >
                   Indian Public Holidays 2027
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/bank-holidays/2027"
+                  onClick={(e) => handleNav('/bank-holidays/2027', e)}
+                  className="hover:text-white transition-colors"
+                >
+                  RBI Bank Holidays 2027
                 </a>
               </li>
               <li>

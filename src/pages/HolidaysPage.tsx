@@ -42,14 +42,21 @@ export default function HolidaysPage({
   const [activeState, setActiveState] = useState(selectedStateCode);
   const [activeTab, setActiveTab] = useState<'gov' | 'bank'>(isBankHolidays ? 'bank' : 'gov');
 
-  const filteredGovHolidays = HOLIDAYS_2027.filter((h) => {
+  const safeGovHolidays = Array.isArray(HOLIDAYS_2027) ? HOLIDAYS_2027 : [];
+  const safeBankHolidays = Array.isArray(BANK_HOLIDAYS_2027) ? BANK_HOLIDAYS_2027 : [];
+
+  const filteredGovHolidays = safeGovHolidays.filter((h) => {
+    if (!h) return false;
     if (activeState === 'ALL') return true;
-    return h.applicableStates.includes('ALL') || h.applicableStates.includes(activeState);
+    const states = Array.isArray(h.applicableStates) ? h.applicableStates : [];
+    return states.includes('ALL') || states.includes(activeState);
   });
 
-  const filteredBankHolidays = BANK_HOLIDAYS_2027.filter((bh) => {
+  const filteredBankHolidays = safeBankHolidays.filter((bh) => {
+    if (!bh) return false;
     if (activeState === 'ALL') return true;
-    return bh.states.includes('ALL') || bh.states.includes(activeState);
+    const states = Array.isArray(bh.states) ? bh.states : [];
+    return states.includes('ALL') || states.includes(activeState);
   });
 
   const stateName = INDIAN_STATES.find((s) => s.code === activeState)?.name || 'India';
@@ -88,34 +95,36 @@ export default function HolidaysPage({
         {/* Tab & State Controls */}
         <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="flex items-center gap-1 bg-white border border-stone-300 rounded-xl p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => {
+            <a
+              href="/holidays/2027"
+              onClick={(e) => {
+                e.preventDefault();
                 setActiveTab('gov');
                 onNavigate('/holidays/2027');
               }}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors no-underline ${
                 activeTab === 'gov'
                   ? 'bg-[#9A3412] text-white'
                   : 'text-stone-600 hover:text-stone-900'
               }`}
             >
               {getUIText(currentLang, 'holidays', 'Government Holidays')}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
+            </a>
+            <a
+              href="/bank-holidays/2027"
+              onClick={(e) => {
+                e.preventDefault();
                 setActiveTab('bank');
                 onNavigate('/bank-holidays/2027');
               }}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors no-underline ${
                 activeTab === 'bank'
                   ? 'bg-[#9A3412] text-white'
                   : 'text-stone-600 hover:text-stone-900'
               }`}
             >
               {getUIText(currentLang, 'bankHolidays', 'Bank Holidays')}
-            </button>
+            </a>
           </div>
 
           <div className="flex items-center gap-2">
@@ -163,9 +172,10 @@ export default function HolidaysPage({
             <tbody className="divide-y divide-stone-200">
               {activeTab === 'gov'
                 ? filteredGovHolidays.map((h, idx) => {
-                    const localizedDay = getWeekdayLocalized(h.dayOfWeek, currentLang);
+                    const localizedDay = getWeekdayLocalized(h.dayOfWeek || '', currentLang);
+                    const appStates = Array.isArray(h.applicableStates) ? h.applicableStates : ['ALL'];
                     return (
-                      <tr key={h.id} className={`transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/70'} hover:bg-amber-50/40`}>
+                      <tr key={h.id || idx} className={`transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/70'} hover:bg-amber-50/40`}>
                         <td className="px-4 py-3.5 font-bold text-stone-950">
                           {h.name}
                           <span className="block text-[11px] font-medium text-stone-600">
@@ -186,19 +196,20 @@ export default function HolidaysPage({
                                 : 'bg-amber-100 text-amber-900 border border-amber-300'
                             }`}
                           >
-                            {h.type} Gazetted
+                            {h.type || 'Central'} Gazetted
                           </span>
                         </td>
                         <td className="px-4 py-3.5 text-stone-700 font-medium text-xs">
-                          {h.applicableStates.includes('ALL') ? 'Pan-India' : h.applicableStates.join(', ')}
+                          {appStates.includes('ALL') ? 'Pan-India' : appStates.join(', ')}
                         </td>
                       </tr>
                     );
                   })
                 : filteredBankHolidays.map((bh, idx) => {
-                    const localizedDay = getWeekdayLocalized(bh.dayOfWeek, currentLang);
+                    const localizedDay = getWeekdayLocalized(bh.dayOfWeek || '', currentLang);
+                    const bankStates = Array.isArray(bh.states) ? bh.states : ['ALL'];
                     return (
-                      <tr key={bh.id} className={`transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/70'} hover:bg-amber-50/40`}>
+                      <tr key={bh.id || idx} className={`transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/70'} hover:bg-amber-50/40`}>
                         <td className="px-4 py-3.5 font-bold text-stone-950">
                           {bh.name}
                         </td>
@@ -209,10 +220,10 @@ export default function HolidaysPage({
                           {localizedDay}
                         </td>
                         <td className="px-4 py-3.5 text-stone-800 text-xs font-mono font-bold">
-                          {bh.category}
+                          {bh.category || 'Negotiable Instruments Act'}
                         </td>
                         <td className="px-4 py-3.5 text-stone-700 font-medium text-xs">
-                          {bh.states.includes('ALL') ? 'All Indian Banks' : bh.states.join(', ')}
+                          {bankStates.includes('ALL') ? 'All Indian Banks' : bankStates.join(', ')}
                         </td>
                       </tr>
                     );

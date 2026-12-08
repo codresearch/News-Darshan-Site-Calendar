@@ -11,8 +11,15 @@ import { REGIONAL_CALENDARS_INFO } from '../src/data/localization';
 const SITE_URL = 'https://www.newsdarshan.in';
 const LASTMOD = new Date().toISOString().split('T')[0];
 
+const seenGlobalSitemapPaths = new Set<string>();
+
 function buildUrlSet(entries: { path: string; freq: string; priority: string }[]): string {
-  const urls = entries
+  const uniqueEntries = entries.filter((u) => {
+    if (seenGlobalSitemapPaths.has(u.path)) return false;
+    seenGlobalSitemapPaths.add(u.path);
+    return true;
+  });
+  const urls = uniqueEntries
     .map(
       (u) =>
         `  <url>\n    <loc>${SITE_URL}${u.path}</loc>\n    <lastmod>${LASTMOD}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
@@ -119,11 +126,11 @@ const pageUrls = [
   { path: '/temples', freq: 'weekly', priority: '0.9' },
   ...FAMOUS_TEMPLES.map((t) => ({ path: `/temples/${t.id}`, freq: 'monthly', priority: '0.85' })),
   { path: '/tools', freq: 'monthly', priority: '0.85' },
-  { path: '/tools/kundli-milan', freq: 'monthly', priority: '0.85' },
-  { path: '/tools/sade-sati', freq: 'monthly', priority: '0.85' },
-  { path: '/tools/manglik-dosha', freq: 'monthly', priority: '0.85' },
-  { path: '/tools/date-converter', freq: 'monthly', priority: '0.85' },
-  { path: '/tools/vedic-age-calculator', freq: 'monthly', priority: '0.85' },
+  { path: '/kundli-milan', freq: 'monthly', priority: '0.85' },
+  { path: '/sade-sati', freq: 'monthly', priority: '0.85' },
+  { path: '/manglik-dosha', freq: 'monthly', priority: '0.85' },
+  { path: '/date-converter', freq: 'monthly', priority: '0.85' },
+  { path: '/vedic-age-calculator', freq: 'monthly', priority: '0.85' },
   { path: '/baby-names', freq: 'monthly', priority: '0.8' },
   { path: '/articles', freq: 'weekly', priority: '0.8' },
   ...ARTICLES_DATA.map((a) => ({ path: `/articles/${a.slug}`, freq: 'monthly', priority: '0.8' })),

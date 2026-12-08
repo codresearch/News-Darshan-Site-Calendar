@@ -851,12 +851,22 @@ function computeDefaultSEOMetadataForPath(pathname: string, activeCity?: CityInf
       title: `Bank Holidays 2027 (${stateName}) – RBI Schedule`,
       description: `Reserve Bank of India (RBI) Bank Holidays 2027 schedule for ${stateName}, listing Negotiable Instruments Act and regional banking closures.`,
       h1: `Bank Holidays 2027 (${stateName})`,
-      canonicalUrl: `${SITE_URL}${cleanPath}`,
+      canonicalUrl: `${SITE_URL}/bank-holidays/2027`,
       breadcrumbs: [
         { name: 'Home', url: '/' },
         { name: 'Bank Holidays 2027', url: '/bank-holidays/2027' }
       ],
-      schemaType: 'CollectionPage'
+      schemaType: 'CollectionPage',
+      faq: [
+        {
+          question: 'How are Bank Holidays 2027 in India classified by the RBI?',
+          answer: 'The Reserve Bank of India (RBI) classifies bank holidays under three categories: Holidays under the Negotiable Instruments Act, Holidays under the Negotiable Instruments Act and Real-Time Gross Settlement (RTGS), and Banks Closing of Accounts (April 1, 2027).'
+        },
+        {
+          question: 'Are Indian banks closed on Saturdays in 2027?',
+          answer: 'All scheduled commercial, public, private, and cooperative banks across India remain closed on the 2nd and 4th Saturdays of every month in 2027, as well as all Sundays.'
+        }
+      ]
     };
   }
 
@@ -1279,21 +1289,6 @@ function computeDefaultSEOMetadataForPath(pathname: string, activeCity?: CityInf
       breadcrumbs: [
         { name: 'Home', url: '/' },
         { name: 'Disclaimer', url: '/disclaimer' }
-      ],
-      schemaType: 'WebPage'
-    };
-  }
-
-  if (cleanPath === '/admin') {
-    return {
-      title: 'NewsDarshan Management Portal',
-      description: 'Editorial management portal for NewsDarshan administrators.',
-      h1: 'NewsDarshan Management Console',
-      canonicalUrl: `${SITE_URL}/admin`,
-      robots: 'noindex, nofollow',
-      breadcrumbs: [
-        { name: 'Home', url: '/' },
-        { name: 'Admin', url: '/admin' }
       ],
       schemaType: 'WebPage'
     };

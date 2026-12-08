@@ -364,25 +364,31 @@ export default function ToolsPage({
 
         {/* Quick Tool Switcher Ribbon */}
         <div className="flex items-center gap-2 mt-6 overflow-x-auto pb-2 pt-1 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => onNavigate('/tools')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+          <a
+            href="/tools"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/tools');
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all no-underline ${
               !toolSlug
                 ? 'bg-[#9A3412] text-white shadow-sm'
                 : 'bg-white hover:bg-stone-100 text-stone-800 border border-stone-300'
             }`}
           >
             {isHindi ? '🔮 सभी टूल्स' : isMarathi ? '🔮 सर्व टूल्स' : '🔮 All Tools'}
-          </button>
+          </a>
           {TOOLS_DIRECTORY.map((tool) => {
             const isCurrent = toolSlug === tool.slug;
             return (
-              <button
+              <a
                 key={tool.slug}
-                type="button"
-                onClick={() => onNavigate(tool.path)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+                href={tool.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(tool.path);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 no-underline ${
                   isCurrent
                     ? 'bg-[#9A3412] text-white shadow-sm'
                     : 'bg-white hover:bg-stone-100 text-stone-800 border border-stone-300'
@@ -390,7 +396,7 @@ export default function ToolsPage({
               >
                 <span>{tool.icon}</span>
                 <span>{isHindi && tool.titleHi ? tool.titleHi.split('(')[0] : isMarathi && tool.titleMr ? tool.titleMr.split('(')[0] : tool.title.split('(')[0]}</span>
-              </button>
+              </a>
             );
           })}
         </div>
@@ -876,11 +882,14 @@ export default function ToolsPage({
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {TOOLS_DIRECTORY.filter((t) => t.slug !== toolSlug).map((tool) => (
-              <button
+              <a
                 key={tool.slug}
-                type="button"
-                onClick={() => onNavigate(tool.path)}
-                className="p-3.5 rounded-xl bg-stone-50 hover:bg-amber-50/70 border border-stone-200 text-left transition-colors group flex items-start gap-2.5"
+                href={tool.path}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(tool.path);
+                }}
+                className="p-3.5 rounded-xl bg-stone-50 hover:bg-amber-50/70 border border-stone-200 text-left transition-colors group flex items-start gap-2.5 no-underline"
               >
                 <span className="text-xl">{tool.icon}</span>
                 <div className="min-w-0">
@@ -891,15 +900,15 @@ export default function ToolsPage({
                     {tool.desc}
                   </p>
                 </div>
-              </button>
+              </a>
             ))}
           </div>
         </section>
       )}
 
       <ShareButtons
-        title="Vedic Astrology Tools & Kundali Milan – NewsDarshan"
-        url="https://www.newsdarshan.in/tools"
+        title={activeToolObj ? `${activeToolObj.title} – NewsDarshan` : 'Vedic Astrology Tools & Kundali Milan – NewsDarshan'}
+        url={activeToolObj ? `https://www.newsdarshan.in${activeToolObj.path}` : 'https://www.newsdarshan.in/tools'}
       />
     </div>
   );

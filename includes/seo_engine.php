@@ -816,20 +816,6 @@ class SEOEngine {
      * Internal resolver for route metadata
      */
     private static function resolveRouteMetadata(string $cleanPath): array {
-        // Admin panel (noindex)
-        if ($cleanPath === '/admin' || str_starts_with($cleanPath, '/admin/')) {
-            return [
-                'title' => 'Admin Portal | NewsDarshan',
-                'description' => 'NewsDarshan internal administration portal.',
-                'h1' => 'NewsDarshan Admin Portal',
-                'canonicalUrl' => self::SITE_URL . '/admin',
-                'robots' => 'noindex, nofollow',
-                'breadcrumbs' => [['name' => 'Home', 'url' => '/']],
-                'schemaType' => 'WebPage',
-                'faq' => []
-            ];
-        }
-
         // Homepage
         if ($cleanPath === '/' || $cleanPath === '') {
             return [
@@ -1249,7 +1235,7 @@ class SEOEngine {
         }
 
         // Holidays, Bank Holidays, Baby Names, Cities Directory
-        if ($cleanPath === '/holidays/2027') {
+        if ($cleanPath === '/holidays/2027' || str_starts_with($cleanPath, '/holidays/2027/')) {
             return [
                 'title' => 'Indian Public Holidays 2027 – Gazette & Festival List',
                 'description' => 'Complete list of Indian Public, Gazetted, and Restricted Holidays in 2027 with dates, days of the week, and festival details.',
@@ -1261,11 +1247,13 @@ class SEOEngine {
                     ['name' => 'Holidays 2027', 'url' => '/holidays/2027']
                 ],
                 'schemaType' => 'CollectionPage',
-                'faq' => []
+                'faq' => [
+                    ['question' => 'Which central gazetted public holidays are observed across India in 2027?', 'answer' => 'National and central gazetted public holidays in 2027 include Republic Day (Jan 26), Independence Day (Aug 15), Mahatma Gandhi Jayanti (Oct 2), Maha Shivratri, Holi, Ram Navami, Buddha Purnima, Janmashtami, Dussehra, Diwali, Guru Nanak Jayanti, and Christmas.']
+                ]
             ];
         }
 
-        if ($cleanPath === '/bank-holidays/2027') {
+        if ($cleanPath === '/bank-holidays/2027' || str_starts_with($cleanPath, '/bank-holidays/2027/')) {
             return [
                 'title' => 'Bank Holidays 2027 India – RBI & State-Wise Schedule',
                 'description' => 'Complete RBI Bank Holidays 2027 calendar for India including national holidays, state-wise regional closures, and 2nd/4th Saturday schedules.',
@@ -1277,7 +1265,10 @@ class SEOEngine {
                     ['name' => 'Bank Holidays 2027', 'url' => '/bank-holidays/2027']
                 ],
                 'schemaType' => 'CollectionPage',
-                'faq' => []
+                'faq' => [
+                    ['question' => 'How are Bank Holidays 2027 in India classified by the RBI?', 'answer' => 'The Reserve Bank of India (RBI) classifies bank holidays under three categories: Holidays under the Negotiable Instruments Act, Holidays under the Negotiable Instruments Act and Real-Time Gross Settlement (RTGS), and Banks Closing of Accounts (April 1, 2027).'],
+                    ['question' => 'Are Indian banks closed on Saturdays in 2027?', 'answer' => 'All scheduled commercial, public, private, and cooperative banks across India remain closed on the 2nd and 4th Saturdays of every month in 2027, as well as all Sundays.']
+                ]
             ];
         }
 
@@ -3079,19 +3070,53 @@ class SEOEngine {
                 </div>';
             }
         }
-        // 20. Holidays 2027 & Bank Holidays 2027 (Distinct SSR Tables)
-        elseif ($cleanPath === '/holidays/2027' || $cleanPath === '/bank-holidays/2027') {
-            $isBank = ($cleanPath === '/bank-holidays/2027');
+        // 20. Holidays 2027 & Bank Holidays 2027 (Distinct SSR Tables with Type-Safe Array/String Handling)
+        elseif ($cleanPath === '/holidays/2027' || $cleanPath === '/bank-holidays/2027' || preg_match('#^/(bank-)?holidays/2027/([a-z-]+)$#i', $cleanPath)) {
+            $isBank = (strpos($cleanPath, '/bank-holidays/2027') === 0);
             $dataset = $isBank ? (CalendarData::$BANK_HOLIDAYS_2027 ?? []) : (CalendarData::$HOLIDAYS_2027 ?? []);
+            if (!is_array($dataset)) {
+                $dataset = [];
+            }
             $rows = '';
             foreach ($dataset as $hItem) {
-                $statesCol = $isBank ? '<td class="py-3 px-4 text-xs text-stone-600">' . htmlspecialchars($hItem['states'] ?? 'All India (RBI NI Act)') . '</td>' : '<td class="py-3 px-4 text-xs text-stone-600">' . htmlspecialchars($hItem['description'] ?? '') . '</td>';
-                $rows .= '<tr class="border-b border-stone-200"><td class="py-3 px-4 font-mono font-bold text-stone-900 text-xs">' . htmlspecialchars($hItem['date2027'] ?? '') . '</td><td class="py-3 px-4 text-xs text-stone-600">' . htmlspecialchars($hItem['dayOfWeek2027'] ?? '') . '</td><td class="py-3 px-4 font-bold text-stone-900 text-xs sm:text-sm">' . htmlspecialchars($hItem['name'] ?? '') . '</td><td class="py-3 px-4 text-xs font-semibold text-[#9A3412]">' . htmlspecialchars($hItem['type'] ?? 'Public Holiday') . '</td>' . $statesCol . '</tr>';
+                if (!is_array($hItem)) {
+                    continue;
+                }
+                $rawDate = $hItem['date'] ?? ($hItem['date2027'] ?? '');
+                $rawDay = $hItem['dayOfWeek'] ?? ($hItem['dayOfWeek2027'] ?? '');
+                $rawName = $hItem['name'] ?? '';
+                $rawType = $isBank
+                    ? ($hItem['category'] ?? ($hItem['type'] ?? 'Negotiable Instruments Act'))
+                    : ($hItem['type'] ?? ($hItem['category'] ?? 'Public Holiday'));
+
+                if ($isBank) {
+                    $rawStates = $hItem['states'] ?? 'All Indian Banks (RBI NI Act)';
+                    if (is_array($rawStates)) {
+                        $statesStr = in_array('ALL', $rawStates, true)
+                            ? 'All Indian Banks (Pan-India)'
+                            : implode(', ', array_map('strval', $rawStates));
+                    } else {
+                        $statesStr = (string)$rawStates;
+                    }
+                    $statesCol = '<td class="py-3 px-4 text-xs text-stone-600">' . htmlspecialchars($statesStr, ENT_QUOTES, 'UTF-8') . '</td>';
+                } else {
+                    $rawDesc = $hItem['description'] ?? '';
+                    $descStr = is_array($rawDesc) ? implode(', ', array_map('strval', $rawDesc)) : (string)$rawDesc;
+                    $statesCol = '<td class="py-3 px-4 text-xs text-stone-600">' . htmlspecialchars($descStr, ENT_QUOTES, 'UTF-8') . '</td>';
+                }
+
+                $rows .= '<tr class="border-b border-stone-200">'
+                    . '<td class="py-3 px-4 font-mono font-bold text-stone-900 text-xs">' . htmlspecialchars((string)$rawDate, ENT_QUOTES, 'UTF-8') . '</td>'
+                    . '<td class="py-3 px-4 text-xs text-stone-600">' . htmlspecialchars((string)$rawDay, ENT_QUOTES, 'UTF-8') . '</td>'
+                    . '<td class="py-3 px-4 font-bold text-stone-900 text-xs sm:text-sm">' . htmlspecialchars((string)$rawName, ENT_QUOTES, 'UTF-8') . '</td>'
+                    . '<td class="py-3 px-4 text-xs font-semibold text-[#9A3412]">' . htmlspecialchars((string)$rawType, ENT_QUOTES, 'UTF-8') . '</td>'
+                    . $statesCol
+                    . '</tr>';
             }
             $crossUrl = $isBank ? '/holidays/2027' : '/bank-holidays/2027';
             $crossLabel = $isBank ? 'View Indian Public & Gazetted Holidays 2027 →' : 'View RBI State-Wise Bank Holidays 2027 →';
             $bodyHtml = '<div class="space-y-6">' . self::renderBreadcrumbs($meta['breadcrumbs'] ?? [])
-                . '<div class="p-6 sm:p-8 bg-gradient-to-r from-[#FAF1EC] via-[#F5ECE5] to-[#FAF1EC] rounded-3xl border border-[#E8DCD4]"><h1 class="text-2xl sm:text-4xl font-bold text-stone-900 font-serif">' . htmlspecialchars($meta['h1']) . '</h1><p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">' . htmlspecialchars($meta['description']) . '</p><div class="mt-3"><a href="' . $crossUrl . '" class="text-xs font-bold text-[#9A3412] hover:underline no-underline">' . htmlspecialchars($crossLabel) . '</a></div></div>'
+                . '<div class="p-6 sm:p-8 bg-gradient-to-r from-[#FAF1EC] via-[#F5ECE5] to-[#FAF1EC] rounded-3xl border border-[#E8DCD4]"><h1 class="text-2xl sm:text-4xl font-bold text-stone-900 font-serif">' . htmlspecialchars((string)($meta['h1'] ?? 'Bank Holidays 2027'), ENT_QUOTES, 'UTF-8') . '</h1><p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">' . htmlspecialchars((string)($meta['description'] ?? ''), ENT_QUOTES, 'UTF-8') . '</p><div class="mt-3"><a href="' . $crossUrl . '" class="text-xs font-bold text-[#9A3412] hover:underline no-underline">' . htmlspecialchars($crossLabel, ENT_QUOTES, 'UTF-8') . '</a></div></div>'
                 . '<div class="bg-white rounded-3xl border border-stone-200 overflow-hidden"><table class="w-full text-left border-collapse"><thead><tr class="bg-stone-100 text-xs font-bold text-stone-700"><th class="py-3 px-4">2027 Date</th><th class="py-3 px-4">Day</th><th class="py-3 px-4">Holiday Name</th><th class="py-3 px-4">Category</th><th class="py-3 px-4">' . ($isBank ? 'Applicable States / RBI Circular' : 'Observance Details') . '</th></tr></thead><tbody>' . $rows . '</tbody></table></div></div>';
         }
         // 21. Master HTML Sitemap (Eliminates all orphan pages for crawlers)
@@ -3167,12 +3192,18 @@ class SEOEngine {
                   </p>
                 </div>
                 <div class="p-6 bg-white rounded-3xl border border-stone-200 shadow-xs space-y-3">
-                  <h3 class="text-base font-bold font-serif text-[#9A3412]">Quick Navigation</h3>
+                  <h3 class="text-base font-bold font-serif text-[#9A3412]">Quick Navigation &amp; Calculators</h3>
                   <ul class="space-y-2 text-xs">
                     <li><a href="/today" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Today Panchang &amp; Live Tithi</a></li>
                     <li><a href="/panchang" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Daily Vedic Panchang Almanac</a></li>
                     <li><a href="/choghadiya" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Day &amp; Night Choghadiya</a></li>
                     <li><a href="/hindu-calendar-2027" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Hindu Calendar 2027</a></li>
+                    <li><a href="/tools" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-bold">Vedic Astrology Tools Hub</a></li>
+                    <li><a href="/kundli-milan" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Kundli Milan (36 Gunas)</a></li>
+                    <li><a href="/sade-sati" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Shani Sade Sati Calculator</a></li>
+                    <li><a href="/manglik-dosha" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Manglik Dosha Checker</a></li>
+                    <li><a href="/date-converter" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Hindu Date &amp; Tithi Converter</a></li>
+                    <li><a href="/vedic-age-calculator" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Vedic Age Calculator</a></li>
                     <li><a href="/festivals/2027" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Festivals 2027</a></li>
                     <li><a href="/muhurat" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Shubh Muhurat 2027</a></li>
                     <li><a href="/temples" class="text-stone-700 hover:text-[#9A3412] hover:underline block font-medium">Famous Hindu Temples</a></li>
@@ -3205,7 +3236,7 @@ class SEOEngine {
 
         // Semantic SSR Header & Footer Navigation (replaced seamlessly on React mount; ensures 100% crawler reachability)
         $ssrHeader = '<header class="bg-white border-b border-stone-200"><div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3"><a href="/" class="font-serif font-bold text-lg text-[#9A3412] no-underline">NewsDarshan</a><nav aria-label="Main Navigation" class="flex flex-wrap gap-3 text-xs font-semibold text-stone-700"><a href="/hindu-calendar-2027" class="hover:text-[#9A3412] no-underline">Calendar 2027</a><a href="/today" class="hover:text-[#9A3412] no-underline">Panchang</a><a href="/choghadiya" class="hover:text-[#9A3412] no-underline">Choghadiya</a><a href="/festivals/2027" class="hover:text-[#9A3412] no-underline">Festivals</a><a href="/ekadashi/2027" class="hover:text-[#9A3412] no-underline">Ekadashi</a><a href="/muhurat" class="hover:text-[#9A3412] no-underline">Muhurat</a><a href="/rashifal" class="hover:text-[#9A3412] no-underline">Rashifal</a><a href="/temples" class="hover:text-[#9A3412] no-underline">Temples</a><a href="/tools" class="hover:text-[#9A3412] no-underline">Tools</a><a href="/articles" class="hover:text-[#9A3412] no-underline">Articles</a></nav></div></header>';
-        $ssrFooter = '<footer class="bg-stone-900 text-stone-300 mt-12 py-8"><div class="max-w-7xl mx-auto px-4 flex flex-wrap justify-between gap-4 text-xs"><div>© 2027 NewsDarshan · Hindu Calendar &amp; Vedic Panchang</div><nav aria-label="Footer Navigation" class="flex flex-wrap gap-3"><a href="/vrat" class="text-stone-300 hover:text-white no-underline">Vrat</a><a href="/purnima/2027" class="text-stone-300 hover:text-white no-underline">Purnima</a><a href="/amavasya/2027" class="text-stone-300 hover:text-white no-underline">Amavasya</a><a href="/holidays/2027" class="text-stone-300 hover:text-white no-underline">Holidays</a><a href="/bank-holidays/2027" class="text-stone-300 hover:text-white no-underline">Bank Holidays</a><a href="/baby-names" class="text-stone-300 hover:text-white no-underline">Baby Names</a><a href="/cities" class="text-stone-300 hover:text-white no-underline">Cities</a><a href="/about" class="text-stone-300 hover:text-white no-underline">About</a><a href="/editorial-policy" class="text-stone-300 hover:text-white no-underline">Editorial Policy</a><a href="/panchang-methodology" class="text-stone-300 hover:text-white no-underline">Methodology</a><a href="/contact" class="text-stone-300 hover:text-white no-underline">Contact</a><a href="/privacy-policy" class="text-stone-300 hover:text-white no-underline">Privacy</a><a href="/terms" class="text-stone-300 hover:text-white no-underline">Terms</a><a href="/disclaimer" class="text-stone-300 hover:text-white no-underline">Disclaimer</a><a href="/sitemap" class="text-amber-300 hover:text-white no-underline">HTML Sitemap</a></nav></div></footer>';
+        $ssrFooter = '<footer class="bg-stone-900 text-stone-300 mt-12 py-8"><div class="max-w-7xl mx-auto px-4 flex flex-wrap justify-between gap-4 text-xs"><div>© 2027 NewsDarshan · Hindu Calendar &amp; Vedic Panchang</div><nav aria-label="Footer Navigation" class="flex flex-wrap gap-3"><a href="/vrat" class="text-stone-300 hover:text-white no-underline">Vrat</a><a href="/purnima/2027" class="text-stone-300 hover:text-white no-underline">Purnima</a><a href="/amavasya/2027" class="text-stone-300 hover:text-white no-underline">Amavasya</a><a href="/holidays/2027" class="text-stone-300 hover:text-white no-underline">Holidays</a><a href="/bank-holidays/2027" class="text-stone-300 hover:text-white no-underline">Bank Holidays</a><a href="/kundli-milan" class="text-stone-300 hover:text-white no-underline">Kundli Milan</a><a href="/sade-sati" class="text-stone-300 hover:text-white no-underline">Sade Sati</a><a href="/manglik-dosha" class="text-stone-300 hover:text-white no-underline">Manglik Dosha</a><a href="/date-converter" class="text-stone-300 hover:text-white no-underline">Date Converter</a><a href="/vedic-age-calculator" class="text-stone-300 hover:text-white no-underline">Vedic Age</a><a href="/baby-names" class="text-stone-300 hover:text-white no-underline">Baby Names</a><a href="/cities" class="text-stone-300 hover:text-white no-underline">Cities</a><a href="/about" class="text-stone-300 hover:text-white no-underline">About</a><a href="/editorial-policy" class="text-stone-300 hover:text-white no-underline">Editorial Policy</a><a href="/panchang-methodology" class="text-stone-300 hover:text-white no-underline">Methodology</a><a href="/contact" class="text-stone-300 hover:text-white no-underline">Contact</a><a href="/privacy-policy" class="text-stone-300 hover:text-white no-underline">Privacy</a><a href="/terms" class="text-stone-300 hover:text-white no-underline">Terms</a><a href="/disclaimer" class="text-stone-300 hover:text-white no-underline">Disclaimer</a><a href="/sitemap" class="text-amber-300 hover:text-white no-underline">HTML Sitemap</a></nav></div></footer>';
 
         return $ssrHeader . '<main class="flex-1 w-full mx-auto py-6 sm:py-8 max-w-7xl px-4 sm:px-6 lg:px-8">' . $bodyHtml . $faqHtml . '</main>' . $ssrFooter;
     }
